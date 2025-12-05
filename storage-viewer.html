@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalStorage Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+        
+        .storage-item {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .item-header {
+            background: #3b82f6;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-header:hover {
+            background: #2563eb;
+        }
+        
+        .item-content {
+            padding: 15px;
+            background: #f9f9f9;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .item-content.show {
+            display: block;
+        }
+        
+        .item-content pre {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+        
+        .item-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .item-content table th,
+        .item-content table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .item-content table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .btn-clear:hover {
+            background: #c82333;
+        }
+        
+        .empty {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .toggle-icon {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 LocalStorage Viewer</h1>
+        <div id="storageContainer"></div>
+        <button class="btn-clear" onclick="clearAllStorage()">Clear All Storage</button>
+    </div>
+
+    <script>
+        function displayStorage() {
+            const container = document.getElementById('storageContainer');
+            container.innerHTML = '';
+            
+            if (localStorage.length === 0) {
+                container.innerHTML = '<p class="empty">LocalStorage is empty</p>';
+                return;
+            }
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                
+                let displayValue = value;
+                let isJSON = false;
+                
+                // Try to parse as JSON for better display
+                try {
+                    displayValue = JSON.parse(value);
+                    isJSON = true;
+                } catch (e) {
+                    // Not JSON, keep as is
+                }
+                
+                const storageItem = document.createElement('div');
+                storageItem.className = 'storage-item';
+                
+                const header = document.createElement('div');
+                header.className = 'item-header';
+                header.innerHTML = `
+                    <span>${key}</span>
+                    <span class="toggle-icon">▼</span>
+                `;
+                
+                const content = document.createElement('div');
+                content.className = 'item-content';
+                
+                if (isJSON && typeof displayValue === 'object') {
+                    if (Array.isArray(displayValue)) {
+                        content.innerHTML = `<pre>${JSON.stringify(displayValue, null, 2)}</pre>`;
+                    } else {
+                        content.innerHTML = `<pre>${JSON.stringify(displayValue, null, 2)}</pre>`;
+                    }
+                } else {
+                    content.innerHTML = `<pre>${displayValue}</pre>`;
+                }
+                
+                storageItem.appendChild(header);
+                storageItem.appendChild(content);
+                container.appendChild(storageItem);
+                
+                // Toggle display on click
+                header.onclick = () => {
+                    content.classList.toggle('show');
+                    const icon = header.querySelector('.toggle-icon');
+                    icon.textContent = content.classList.contains('show') ? '▲' : '▼';
+                };
+            }
+        }
+        
+        function clearAllStorage() {
+            if (confirm('Are you sure you want to clear ALL localStorage? This cannot be undone!')) {
+                localStorage.clear();
+                displayStorage();
+                alert('All localStorage data has been cleared');
+            }
+        }
+        
+        // Display on page load
+        displayStorage();
+    </script>
+</body>
+</html>

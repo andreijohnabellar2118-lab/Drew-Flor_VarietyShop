@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drew & Flor Variety Shop - Premium Business Products</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        nav a, nav button {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            font-size: 15px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before, nav button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        nav a:hover, nav button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        nav a:hover::before, nav button:hover::before {
+            left: 100%;
+        }
+
+        nav a:active, nav button:active {
+            transform: translateY(-1px);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.15);
+            padding: 10px 18px;
+            border-radius: 8px;
+            display: none;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .back-btn.show {
+            display: inline-block;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.8) 0%, rgba(30, 64, 175, 0.8) 100%), url('file:///C:/Users/andre/Downloads/images/1319d259-9e65-49ab-897b-98560eeea952.jpg');
+            background-size: cover;
+            background-position: center center;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .hero p {
+            font-size: 20px;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            line-height: 1.6;
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 50px;
+            justify-content: center;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .search-container input {
+            padding: 14px 20px;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            width: 300px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.25);
+            transform: scale(1.02);
+        }
+
+        .search-container button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            font-size: 15px;
+        }
+
+        .search-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .search-container button:active {
+            transform: translateY(0);
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
+            border-color: #3b82f6;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover .product-image {
+            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+        }
+
+        .product-info {
+            padding: 28px;
+        }
+
+        .product-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1f2937;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            color: #3b82f6;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .product-desc {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-view:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-view:active {
+            transform: translateY(0);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal h2 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .modal-price {
+            font-size: 24px;
+            color: #1e40af;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .btn-contact {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-contact:hover {
+            background: #1e40af;
+        }
+
+        .btn-close-modal {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn-close-modal:hover {
+            background: #ccc;
+        }
+
+        /* Section Styles */
+        .section {
+            display: none;
+        }
+
+        .section.show {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* About Us Section */
+        .about-content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .about-content h2 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .about-content p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        /* Contact Section */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .contact-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .contact-card h3 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+        }
+
+        .contact-card p {
+            font-size: 18px;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #1e40af;
+        }
+
+        /* More Section */
+        .more-content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .more-content h2 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .more-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .more-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .more-item h3 {
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .search-container input {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+    <div class="header-container">
+        <div class="logo">Drew & Flor Variety Shop</div>
+        <nav>
+            <button onclick="showSection('shop')">Shop</button>
+            <button onclick="showSection('tools')">Tools</button>
+            <button onclick="showSection('about')">About Us</button>
+            <button onclick="showSection('contact')">Contact</button>
+            <button onclick="showSection('more')">More</button>
+            <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
+            <button onclick="showSection('shop')" style="background: rgba(255,255,255,0.3); padding: 8px 16px; border-radius: 5px;">Home</button>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Container -->
+<div class="container">
+
+    <!-- Shop Section -->
+    <section id="shop-section" class="section show">
+        <div class="hero">
+            <h1>Welcome to Drew & Flor Variety Shop</h1>
+            <p>We sell high-quality brand new and second-hand tools to meet all your project needs. Reliable products, excellent value, and trusted service.</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search products...">
+            <button onclick="searchProducts()">Search</button>
+        </div>
+
+        <div class="product-grid" id="mainProducts">
+            <!-- Main products will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools-section" class="section">
+        <div class="hero">
+            <h1>Professional Tools & Equipment</h1>
+            <p>Explore our comprehensive collection of high-quality tools and equipment for every project.</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="toolsSearchInput" placeholder="Search tools...">
+            <button onclick="searchTools()">Search</button>
+        </div>
+
+        <div class="product-grid" id="toolsProducts">
+            <!-- Tools products will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Category Products Section -->
+    <section id="category-section" class="section">
+        <div style="margin-bottom: 20px;">
+            <h2 class="section-title" id="categoryTitle"></h2>
+        </div>
+        <div class="product-grid" id="categoryProducts">
+            <!-- Category products will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Subcategory Products Section -->
+    <section id="subcategory-section" class="section">
+        <div style="margin-bottom: 20px;">
+            <h2 class="section-title" id="subcategoryTitle"></h2>
+            <div id="syncStatus" style="display: none; background: #d4edda; color: #155724; padding: 8px 12px; border-radius: 5px; font-size: 12px; margin-top: 8px;">
+                ✅ Synced with admin
+            </div>
+        </div>
+        <div class="product-grid" id="subcategoryProducts">
+            <!-- Subcategory products will be loaded here -->
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about-section" class="section">
+        <h2 class="section-title" style="animation: slideUp 0.6s ease;">About Us</h2>
+        <div class="about-content" style="animation: slideUp 0.6s ease 0.1s both;">
+            <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(30, 64, 175, 0.05) 100%); padding: 40px; border-radius: 15px; border-left: 5px solid #3b82f6; margin-bottom: 40px;">
+                <h2 style="color: #1e40af; font-size: 26px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 28px;">👥</span> Who We Are
+                </h2>
+                <p style="color: #333; line-height: 1.8; font-size: 16px;">
+                    We are Drew & Flor Variety Shop, a family-owned business proudly serving our community since 2018. What started as a small shop built with hard work and dedication from our parents, Drew and Flor, has grown into a trusted source for high-quality tools, equipment, and everyday essentials. We specialize in both brand-new and second-hand products, offering reliable options for every budget and need.
+                </p>
+            </div>
+
+            <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%); padding: 40px; border-radius: 15px; border-left: 5px solid #10b981; margin-bottom: 40px;">
+                <h2 style="color: #047857; font-size: 26px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 28px;">🎯</span> Our Mission
+                </h2>
+                <p style="color: #333; line-height: 1.8; font-size: 16px;">
+                    Our mission is simple: To provide durable, affordable, and dependable products that help our customers work safely, efficiently, and confidently. We are committed to offering honest service, quality items, and a friendly shopping experience you can always rely on.
+                </p>
+            </div>
+
+            <h2 style="color: #1e40af; font-size: 26px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 28px;">⭐</span> Why Choose Us?
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); border-top: 4px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.2s both;">
+                    <div style="font-size: 28px; margin-bottom: 12px;">👨‍👩‍👧‍👦</div>
+                    <h3 style="color: #3b82f6; font-weight: 700; margin-bottom: 10px;">Trusted Family Business</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6;">Built with care, honesty, and years of experience.</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); border-top: 4px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.3s both;">
+                    <div style="font-size: 28px; margin-bottom: 12px;">📦</div>
+                    <h3 style="color: #3b82f6; font-weight: 700; margin-bottom: 10px;">Wide Range of Products</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6;">From lifting slings and ratchet belts to chain blocks, steel cables, and more.</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); border-top: 4px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.4s both;">
+                    <div style="font-size: 28px; margin-bottom: 12px;">✅</div>
+                    <h3 style="color: #3b82f6; font-weight: 700; margin-bottom: 10px;">Quality You Can Trust</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6;">Carefully selected brand-new and second-hand items.</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); border-top: 4px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.5s both;">
+                    <div style="font-size: 28px; margin-bottom: 12px;">💰</div>
+                    <h3 style="color: #3b82f6; font-weight: 700; margin-bottom: 10px;">Affordable Prices</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6;">Great value without compromising reliability.</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); border-top: 4px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.6s both;">
+                    <div style="font-size: 28px; margin-bottom: 12px;">💬</div>
+                    <h3 style="color: #3b82f6; font-weight: 700; margin-bottom: 10px;">Customer-Focused Service</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6;">We listen, we assist, and we make sure you get exactly what you need.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact-section" class="section">
+        <h2 class="section-title" style="animation: slideUp 0.6s ease;">Contact Us</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 50px; font-size: 16px; animation: slideUp 0.6s ease 0.1s both;">Get in touch with us for any inquiries or support</p>
+        <div class="contact-grid">
+            <div class="contact-card" style="border: 2px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.2s both;">
+                <h3 style="color: #3b82f6; margin-bottom: 15px; font-size: 18px; font-weight: 700;">📞 Phone</h3>
+                <div id="phone" style="text-align: left; line-height: 2.4; font-weight: 500;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; transition: all 0.3s ease;">
+                        <span style="color: #1f2937; font-weight: 600;">09360729311 (Drew)</span>
+                        <button class="copy-btn" onclick="copyToClipboard('09360729311')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; transition: all 0.3s ease;">
+                        <span style="color: #1f2937; font-weight: 600;">09350549732 (Flor)</span>
+                        <button class="copy-btn" onclick="copyToClipboard('09350549732')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; transition: all 0.3s ease;">
+                        <span style="color: #1f2937; font-weight: 600;">09614692495 (Drin)</span>
+                        <button class="copy-btn" onclick="copyToClipboard('09614692495')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-card" style="border: 2px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.3s both;">
+                <h3 style="color: #3b82f6; margin-bottom: 15px; font-size: 18px; font-weight: 700;">📧 Email</h3>
+                <div id="email" style="text-align: left; line-height: 2.4; font-weight: 500;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; transition: all 0.3s ease;">
+                        <span style="color: #1f2937; font-weight: 600;">flordelynabellar@gmail.com</span>
+                        <button class="copy-btn" onclick="copyToClipboard('flordelynabellar@gmail.com')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; transition: all 0.3s ease;">
+                        <span style="color: #1f2937; font-weight: 600;">abellar019@gmail.com</span>
+                        <button class="copy-btn" onclick="copyToClipboard('abellar019@gmail.com')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-card" style="border: 2px solid #3b82f6; transition: all 0.3s ease; animation: slideUp 0.6s ease 0.4s both;">
+                <h3 style="color: #3b82f6; margin-bottom: 15px; font-size: 18px; font-weight: 700;">📍 Location</h3>
+                <p id="location" style="text-align: center; line-height: 1.8; font-weight: 600; color: #1f2937; margin-bottom: 15px;">Stall #41 Dau Mart ll<br>Dau, Mabalacat City</p>
+                <button class="copy-btn" onclick="copyToClipboard(document.getElementById('location').textContent)" style="margin-top: 10px; width: 100%;">Copy Location</button>
+            </div>
+        </div>
+
+        <div style="background: linear-gradient(135deg, #dbeafe 0%, #f0f9ff 100%); padding: 50px; border-radius: 15px; margin-top: 50px; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2); border-left: 6px solid #3b82f6; animation: slideUp 0.6s ease 0.5s both;">
+            <h3 style="color: #1e40af; margin-bottom: 30px; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">⏰ Business Hours</h3>
+            <div style="display: grid; grid-template-columns: auto 1fr; gap: 25px; font-size: 16px;">
+                <div style="font-weight: 700; color: #1e40af; padding: 10px 15px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">Monday - Saturday:</div>
+                <div style="color: #333; font-weight: 600; padding: 10px 15px; background: #f0f9ff; border-radius: 8px;">7:00 AM - 5:00 PM</div>
+                <div style="font-weight: 700; color: #1e40af; padding: 10px 15px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">Sunday:</div>
+                <div style="color: #dc3545; font-weight: 700; padding: 10px 15px; background: #ffe5e5; border-radius: 8px; border-left: 3px solid #dc3545;">Closed</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- More Section -->
+    <section id="more-section" class="section">
+        <h2 class="section-title" style="animation: slideUp 0.6s ease;">More Information</h2>
+        <div class="more-content" style="animation: slideUp 0.6s ease 0.1s both;">
+            <div class="more-grid">
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.2s both; background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%); border-top: 4px solid #0284c7; border-left: none;">
+                    <h3 style="color: #0284c7; font-size: 18px; font-weight: 700;">👨‍👩‍👧 Family-Owned Since 2018</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">Built with dedication and honesty by Drew & Flor, we've proudly served customers for years with trust and personal care.</p>
+                </div>
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.3s both; background: linear-gradient(135deg, #f0fdf4 0%, #f0fdf4 100%); border-top: 4px solid #16a34a; border-left: none;">
+                    <h3 style="color: #16a34a; font-size: 18px; font-weight: 700;">🛠️ Quality Equipment You Can Rely On</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">We offer strong, durable products—from lifting slings and ratchet belts to chain blocks and steel cables—tested and selected for safety and performance.</p>
+                </div>
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.4s both; background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); border-top: 4px solid #d97706; border-left: none;">
+                    <h3 style="color: #d97706; font-size: 18px; font-weight: 700;">💸 Affordable Prices</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">We provide both brand-new and second-hand items so every customer can find what fits their budget without sacrificing quality.</p>
+                </div>
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.5s both; background: linear-gradient(135deg, #fce7f3 0%, #fff5f9 100%); border-top: 4px solid #ec4899; border-left: none;">
+                    <h3 style="color: #ec4899; font-size: 18px; font-weight: 700;">🔧 Wide Variety of Industrial Tools</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">Our shop carries a broad selection of lifting tools, hardware, and accessories to meet the needs of workers, businesses, and DIY users.</p>
+                </div>
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.6s both; background: linear-gradient(135deg, #f3e8ff 0%, #faf5ff 100%); border-top: 4px solid #a855f7; border-left: none;">
+                    <h3 style="color: #a855f7; font-size: 18px; font-weight: 700;">🤝 Honest & Friendly Service</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">We assist you like family—offering clear guidance, trusted recommendations, and dependable customer support.</p>
+                </div>
+                <div class="more-item" style="animation: slideUp 0.6s ease 0.7s both; background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%); border-top: 4px solid #22c55e; border-left: none;">
+                    <h3 style="color: #22c55e; font-size: 18px; font-weight: 700;">📦 Convenient Shopping Experience</h3>
+                    <p style="color: #333; line-height: 1.6; font-size: 15px;">Easy purchasing process, reliable availability of items, and smooth assistance whether buying single items or bulk orders.</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 60px;">
+                <h2 style="color: #1e40af; margin-bottom: 30px; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 28px;">⭐</span> Customer Testimonials
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Product Detail Modal -->
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div id="modalProductImage" style="cursor: pointer;"></div>
+        <h2 id="modalProductName"></h2>
+        <p id="modalProductDesc"></p>
+        <div class="modal-price" id="modalProductPrice"></div>
+        <p><strong>Category:</strong> <span id="modalProductCategory"></span></p>
+        <p><strong>Stock:</strong> <span id="modalProductStock"></span> units</p>
+        <div class="modal-actions">
+            <button class="btn-contact" onclick="contactAboutProduct()">Contact Us</button>
+            <button class="btn-close-modal" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image Viewer Modal -->
+<div id="imageViewerModal" class="modal" style="display: none; z-index: 2000;">
+    <div class="modal-content" style="max-width: 90%; width: 90%; max-height: 90vh; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.95);">
+        <span class="modal-close" onclick="closeImageViewer()" style="position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer;">&times;</span>
+        <img id="viewerImage" src="" alt="Product Image" style="max-width: 100%; max-height: 85vh; object-fit: contain;">
+    </div>
+</div>
+
+<!-- Admin Stock Editor Modal -->
+<div id="adminModal" class="modal" style="z-index: 1500;">
+    <div class="modal-content" style="max-width: 600px; max-height: 80vh; overflow-y: auto;">
+        <span class="modal-close" onclick="closeAdminModal()">&times;</span>
+        <h2>Edit Stock Levels</h2>
+        <div id="adminStockList"></div>
+        <div class="modal-actions">
+            <button class="btn-contact" onclick="saveStockChanges()" style="background: #22c55e;">Save Changes</button>
+            <button class="btn-close-modal" onclick="closeAdminModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results Dialog -->
+<div id="searchDialog" class="modal" style="display: none; z-index: 1600;">
+    <div class="modal-content" style="max-width: 500px; animation: slideUp 0.3s ease;">
+        <span class="modal-close" onclick="closeSearchDialog()">&times;</span>
+        <h2 style="color: #3b82f6; margin-bottom: 20px; border-bottom: 3px solid #3b82f6; padding-bottom: 15px;">🔍 Search Results</h2>
+        <div id="searchDialogContent" style="margin-bottom: 20px; text-align: center; padding: 20px;">
+            <p id="searchResultMessage" style="font-size: 16px; color: #666;"></p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-close-modal" onclick="closeSearchDialog()" style="flex: 1; padding: 12px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#1e40af'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#3b82f6'; this.style.transform='translateY(0)';">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2025 Drew & Flor Variety Shop. Website owner Andrei John Abellar</p>
+</footer>
+
+<script>
+    // Load products from localStorage or use defaults
+    function initializeProducts() {
+        // Initialize with empty products - data will be loaded from IndexedDB
+        console.log('Products initialized (data loads from IndexedDB)');
+    }
+
+    // Product Data Structure
+    const products = {
+        // Start with no default main categories; homepage tiles will come from admin / IndexedDB
+        main: [],
+        Tools: [],
+        Software: [
+            { id: 201, name: 'Business Suite', emoji: '📊', desc: 'Complete business software', type: 'subcategory' },
+            { id: 202, name: 'Design Tools', emoji: '🎨', desc: 'Professional design software', type: 'subcategory' },
+            { id: 203, name: 'Security', emoji: '🔐', desc: 'Security solutions', type: 'subcategory' },
+            { id: 204, name: 'Development Tools', emoji: '🛠️', desc: 'Software development kits', type: 'subcategory' }
+        ],
+        'Design Tools': [
+            { id: 2101, name: 'Adobe Creative Suite', price: '$54.99/month', sku: 'DSN-ADB-CS', desc: 'Complete creative suite with Photoshop, Illustrator, InDesign and more.' },
+            { id: 2102, name: 'CorelDRAW Graphics', price: '$299', sku: 'DSN-CRL-GRP', desc: 'Professional vector graphics and design software.' },
+            { id: 2103, name: 'Affinity Designer', price: '$69.99', sku: 'DSN-AFF-DES', desc: 'Professional graphic design software with unlimited capabilities.' },
+            { id: 2104, name: 'Sketch Pro', price: '$99/year', sku: 'DSN-SKT-PRO', desc: 'Digital design platform for UI/UX designers and teams.' },
+            { id: 2105, name: 'Figma Professional', price: '$12/month', sku: 'DSN-FIG-PRO', desc: 'Collaborative design and prototyping platform for teams.' },
+            { id: 2106, name: '3D Studio Max', price: '$545/year', sku: 'DSN-3DS-MAX', desc: '3D modeling and animation software for professionals.' },
+            { id: 2107, name: 'GIMP Free Edition', price: 'Free', sku: 'DSN-GMP-FREE', desc: 'Open-source image editor with powerful design tools.' },
+            { id: 2108, name: 'Canva Pro', price: '$119.99/year', sku: 'DSN-CNV-PRO', desc: 'Easy-to-use design tool with templates and graphics library.' }
+        ],
+        'Security': [
+            { id: 2201, name: 'Kaspersky Total Security', price: '$89.99/year', sku: 'SEC-KSP-TS', desc: 'Comprehensive antivirus and internet security suite.' },
+            { id: 2202, name: 'Norton 360 Deluxe', price: '$99.99/year', sku: 'SEC-NRT-360', desc: 'Complete security with VPN, password manager and dark web monitoring.' },
+            { id: 2203, name: 'McAfee Total Protection', price: '$89.99/year', sku: 'SEC-MCF-TP', desc: 'All-in-one security suite with identity theft protection.' },
+            { id: 2204, name: 'Bitdefender Internet Security', price: '$79.99/year', sku: 'SEC-BDF-IS', desc: 'Advanced protection against malware, ransomware and online threats.' },
+            { id: 2205, name: 'AVG Internet Security', price: '$69.99/year', sku: 'SEC-AVG-IS', desc: 'Lightweight security with anti-malware and real-time protection.' },
+            { id: 2206, name: 'Trend Micro Max Security', price: '$99.99/year', sku: 'SEC-TMX-MAX', desc: 'Enterprise-grade security for home users with cloud backup.' },
+            { id: 2207, name: 'Windows Defender Plus', price: '$49.99/year', sku: 'SEC-WND-DEF', desc: 'Enhanced Windows security with advanced threat protection.' },
+            { id: 2208, name: 'F-Secure Total', price: '$89.99/year', sku: 'SEC-FSE-TOT', desc: 'Multi-platform security with VPN and password management.' }
+        ],
+        'Development Tools': [
+            { id: 2301, name: 'Visual Studio Professional', price: '$539/year', sku: 'DEV-VST-PRO', desc: 'Comprehensive IDE for .NET, C++, and web development.' },
+            { id: 2302, name: 'JetBrains IntelliJ IDEA', price: '$249/year', sku: 'DEV-JET-IJ', desc: 'Powerful Java IDE with advanced code analysis and refactoring.' },
+            { id: 2303, name: 'Sublime Text 4', price: '$99', sku: 'DEV-SBL-4', desc: 'Lightweight and fast code editor for developers.' },
+            { id: 2304, name: 'Visual Studio Code', price: 'Free', sku: 'DEV-VSC-FREE', desc: 'Free source code editor with extensive plugin ecosystem.' },
+            { id: 2305, name: 'PyCharm Professional', price: '$199/year', sku: 'DEV-PYC-PRO', desc: 'Full-featured IDE for Python development.' },
+            { id: 2306, name: 'WebStorm IDE', price: '$149/year', sku: 'DEV-WEB-IDE', desc: 'Professional IDE for web and JavaScript development.' },
+            { id: 2307, name: 'Xcode Bundle', price: 'Free', sku: 'DEV-XCD-FREE', desc: 'Complete development environment for iOS and macOS.' },
+            { id: 2308, name: 'Android Studio', price: 'Free', sku: 'DEV-AND-FREE', desc: 'Official IDE for Android app development.' }
+        ],
+        'Business Suite': [
+            { id: 2001, name: 'Office Pro 365', price: '$69.99/month', sku: 'OFC-365-PRO', desc: 'Complete office suite with Word, Excel, PowerPoint, Teams, and more.' },
+            { id: 2002, name: 'Project Manager Pro', price: '$299', sku: 'PRJ-MGR-PRO', desc: 'Professional project management software for teams and enterprises.' },
+            { id: 2003, name: 'CRM System', price: '$499', sku: 'CRM-SYS-001', desc: 'Customer relationship management system for business growth.' },
+            { id: 2004, name: 'Accounting Plus', price: '$399', sku: 'ACC-PLUS-001', desc: 'Complete accounting and bookkeeping software solution.' },
+            { id: 2005, name: 'HR Management Suite', price: '$599', sku: 'HRM-SUITE-001', desc: 'Complete HR management solution including payroll, attendance, and recruitment.' },
+            { id: 2006, name: 'ERP System Enterprise', price: '$1,299', sku: 'ERP-ENT-001', desc: 'Enterprise resource planning system for large organizations and complex operations.' },
+            { id: 2007, name: 'Document Management', price: '$299', sku: 'DOC-MGT-001', desc: 'Advanced document management and workflow automation system.' },
+            { id: 2008, name: 'Business Intelligence', price: '$799', sku: 'BI-PRO-001', desc: 'Analytics and business intelligence platform with real-time reporting.' }
+        ],
+        Services: [
+            { id: 301, name: 'IT Support', emoji: '👨‍💻', desc: 'IT support services', type: 'subcategory' },
+            { id: 302, name: 'Consulting', emoji: '📈', desc: 'Business consulting', type: 'subcategory' },
+            { id: 303, name: 'Training', emoji: '📚', desc: 'Professional training', type: 'subcategory' },
+            { id: 304, name: 'Implementation', emoji: '🚀', desc: 'System implementation services', type: 'subcategory' }
+        ],
+        Consulting: [
+            { id: 3201, name: 'Digital Transformation', price: 'Contact for quote', sku: 'CNS-DIG-TRF', desc: 'Strategic consulting for digital business transformation.' },
+            { id: 3202, name: 'Business Strategy', price: 'Contact for quote', sku: 'CNS-BUS-STR', desc: 'Expert business strategy and planning consulting.' },
+            { id: 3203, name: 'Operations Optimization', price: 'Contact for quote', sku: 'CNS-OPS-OPT', desc: 'Optimize business operations and increase efficiency.' },
+            { id: 3204, name: 'Financial Planning', price: 'Contact for quote', sku: 'CNS-FIN-PLN', desc: 'Professional financial planning and advisory services.' },
+            { id: 3205, name: 'Risk Management', price: 'Contact for quote', sku: 'CNS-RSK-MGT', desc: 'Comprehensive risk assessment and management consulting.' },
+            { id: 3206, name: 'Market Analysis', price: 'Contact for quote', sku: 'CNS-MKT-ANL', desc: 'In-depth market research and competitive analysis.' },
+            { id: 3207, name: 'Process Improvement', price: 'Contact for quote', sku: 'CNS-PRC-IMP', desc: 'Business process improvement and lean management consulting.' },
+            { id: 3208, name: 'Change Management', price: 'Contact for quote', sku: 'CNS-CHG-MGT', desc: 'Organizational change management and transformation support.' }
+        ],
+        Training: [
+            { id: 3301, name: 'Software Training', price: '$299/course', sku: 'TRN-SFT-001', desc: 'Comprehensive training on enterprise software systems.' },
+            { id: 3302, name: 'Leadership Development', price: '$499/course', sku: 'TRN-LDR-001', desc: 'Executive and leadership development programs.' },
+            { id: 3303, name: 'Technical Certification', price: '$399/course', sku: 'TRN-TEC-001', desc: 'Technical skills and certification training programs.' },
+            { id: 3304, name: 'IT Skills Workshop', price: '$349/course', sku: 'TRN-ITS-001', desc: 'Hands-on IT skills and technical workshops.' },
+            { id: 3305, name: 'Project Management', price: '$449/course', sku: 'TRN-PJM-001', desc: 'PMP and PRINCE2 project management certification.' },
+            { id: 3306, name: 'Compliance Training', price: '$199/course', sku: 'TRN-CMP-001', desc: 'Regulatory compliance and corporate training.' },
+            { id: 3307, name: 'Soft Skills Training', price: '$279/course', sku: 'TRN-SFT-SKL', desc: 'Communication, teamwork, and professional development.' },
+            { id: 3308, name: 'Onboarding Program', price: '$599/program', sku: 'TRN-ONB-001', desc: 'Comprehensive employee onboarding and orientation program.' }
+        ],
+        Implementation: [
+            { id: 3401, name: 'ERP Implementation', price: 'Contact for quote', sku: 'IMP-ERP-001', desc: 'Complete ERP system implementation and deployment.' },
+            { id: 3402, name: 'Cloud Migration', price: 'Contact for quote', sku: 'IMP-CLD-001', desc: 'Cloud infrastructure implementation and migration services.' },
+            { id: 3403, name: 'System Integration', price: 'Contact for quote', sku: 'IMP-SYS-001', desc: 'Enterprise system integration and API development.' },
+            { id: 3404, name: 'Data Migration', price: 'Contact for quote', sku: 'IMP-DAT-001', desc: 'Safe and secure data migration services.' },
+            { id: 3405, name: 'Deployment Services', price: 'Contact for quote', sku: 'IMP-DPL-001', desc: 'Software deployment and rollout management.' },
+            { id: 3406, name: 'Infrastructure Setup', price: 'Contact for quote', sku: 'IMP-INF-001', desc: 'Complete IT infrastructure setup and configuration.' },
+            { id: 3407, name: 'Database Implementation', price: 'Contact for quote', sku: 'IMP-DB-001', desc: 'Database design, setup, and optimization.' },
+            { id: 3408, name: 'Security Implementation', price: 'Contact for quote', sku: 'IMP-SEC-001', desc: 'Security systems design and implementation.' }
+        ],
+        'IT Support': [
+            { id: 3001, name: '24/7 Help Desk', price: 'Contact for quote', sku: 'ITS-HD-24-7', desc: 'Round-the-clock IT support and helpdesk services for your business.' },
+            { id: 3002, name: 'Network Setup', price: 'Contact for quote', sku: 'ITS-NET-SETUP', desc: 'Professional network setup and configuration services.' },
+            { id: 3003, name: 'Cybersecurity Audit', price: 'Contact for quote', sku: 'ITS-SEC-AUDIT', desc: 'Comprehensive cybersecurity audit and risk assessment.' },
+            { id: 3004, name: 'Cloud Migration', price: 'Contact for quote', sku: 'ITS-CLOUD-MIG', desc: 'Seamless migration to cloud services with minimal downtime.' },
+            { id: 3005, name: 'Server Maintenance', price: 'Contact for quote', sku: 'ITS-SRV-MAINT', desc: 'Regular server maintenance and monitoring with proactive support.' },
+            { id: 3006, name: 'Backup & Recovery', price: 'Contact for quote', sku: 'ITS-BAK-RECV', desc: 'Disaster recovery and backup solutions with secure data storage.' },
+            { id: 3007, name: 'System Integration', price: 'Contact for quote', sku: 'ITS-SYS-INT', desc: 'Integration of multiple systems and applications for seamless workflow.' },
+            { id: 3008, name: 'IT Consulting', price: 'Contact for quote', sku: 'ITS-CONS-001', desc: 'Strategic IT consulting for digital transformation and optimization.' }
+        ],
+        'Office Supplies': [
+            { id: 401, name: 'Paper Products', emoji: '📄', desc: 'Paper and printing', type: 'subcategory' },
+            { id: 402, name: 'Furniture', emoji: '🪑', desc: 'Office furniture', type: 'subcategory' },
+            { id: 403, name: 'Writing Tools', emoji: '✏️', desc: 'Pens, pencils, markers', type: 'subcategory' },
+            { id: 404, name: 'Desk Accessories', emoji: '🎯', desc: 'Desk organizers and accessories', type: 'subcategory' }
+        ],
+        Furniture: [
+            { id: 4101, name: 'Executive Desk', price: '$499', sku: 'FRN-DSK-EXC', desc: 'Premium executive desk with cable management.' },
+            { id: 4102, name: 'Ergonomic Chair', price: '$399', sku: 'FRN-CHR-ERG', desc: 'High-back ergonomic office chair with lumbar support.' },
+            { id: 4103, name: 'Standing Desk', price: '$599', sku: 'FRN-DSK-STD', desc: 'Electric adjustable standing desk for better posture.' },
+            { id: 4104, name: 'Office Bookshelf', price: '$249', sku: 'FRN-BSH-001', desc: '5-tier office bookshelf with sturdy construction.' },
+            { id: 4105, name: 'Conference Table', price: '$1,299', sku: 'FRN-TBL-CONF', desc: 'Large conference table for meetings and presentations.' },
+            { id: 4106, name: 'Filing Cabinet', price: '$299', sku: 'FRN-CAB-FIL', desc: '4-drawer metal filing cabinet with lock.' },
+            { id: 4107, name: 'Office Partition', price: '$349', sku: 'FRN-PRT-001', desc: 'Modular office partition for workspace separation.' },
+            { id: 4108, name: 'Reception Desk', price: '$899', sku: 'FRN-DSK-REC', desc: 'Modern reception desk for professional office appearance.' }
+        ],
+        'Writing Tools': [
+            { id: 4201, name: 'Ballpoint Pens Pack', price: '$12.99', sku: 'WRT-PEN-BP', desc: 'Pack of 50 ballpoint pens in assorted colors.' },
+            { id: 4202, name: 'Gel Pens Set', price: '$14.99', sku: 'WRT-PEN-GEL', desc: 'Set of 24 smooth gel pens with vibrant colors.' },
+            { id: 4203, name: 'Highlighter Pack', price: '$8.99', sku: 'WRT-HLT-PK', desc: 'Pack of 12 fluorescent highlighter markers.' },
+            { id: 4204, name: 'Pencil Set', price: '$9.99', sku: 'WRT-PNC-SET', desc: 'Professional pencil set with eraser and sharpener.' },
+            { id: 4205, name: 'Permanent Markers', price: '$10.99', sku: 'WRT-MRK-PERM', desc: 'Pack of 8 permanent markers for various surfaces.' },
+            { id: 4206, name: 'Fountain Pens', price: '$34.99', sku: 'WRT-FTN-PEN', desc: 'Set of 3 premium fountain pens for executives.' },
+            { id: 4207, name: 'Whiteboard Markers', price: '$7.99', sku: 'WRT-WBM-001', desc: 'Pack of 8 erasable whiteboard markers.' },
+            { id: 4208, name: 'Calligraphy Set', price: '$24.99', sku: 'WRT-CAL-SET', desc: 'Complete calligraphy set with brushes and ink.' }
+        ],
+        'Desk Accessories': [
+            { id: 4301, name: 'Desk Organizer', price: '$19.99', sku: 'DSK-ORG-001', desc: 'Multi-compartment desk organizer for office supplies.' },
+            { id: 4302, name: 'Pen Holder', price: '$9.99', sku: 'DSK-PEN-001', desc: 'Ceramic pen holder for desk decoration.' },
+            { id: 4303, name: 'Desk Lamp', price: '$39.99', sku: 'DSK-LMP-001', desc: 'LED desk lamp with adjustable brightness.' },
+            { id: 4304, name: 'Mouse Pad', price: '$14.99', sku: 'DSK-MUS-PAD', desc: 'Large ergonomic mouse pad with wrist rest.' },
+            { id: 4305, name: 'Desk Clock', price: '$24.99', sku: 'DSK-CLK-001', desc: 'Digital desk clock with date and temperature display.' },
+            { id: 4306, name: 'Document Tray', price: '$16.99', sku: 'DSK-DOC-TRY', desc: '3-tier document tray for paper organization.' },
+            { id: 4307, name: 'Cable Management', price: '$12.99', sku: 'DSK-CBL-MGT', desc: 'Cable organizer clips for desk cable management.' },
+            { id: 4308, name: 'Desktop Shelf', price: '$34.99', sku: 'DSK-SHF-001', desc: 'Bamboo desktop shelf for additional storage.' }
+        ],
+        'Paper Products': [
+            { id: 4001, name: 'Printer Paper Ream', price: '$12.99', sku: 'PPR-A4-REAM', desc: '500 sheets of premium A4 printer paper. Bright white, 80 gsm.' },
+            { id: 4002, name: 'Notepads Pack', price: '$8.99', sku: 'NPD-PAK-100', desc: 'Pack of 10 notepads with adhesive backing. 100 sheets each.' },
+            { id: 4003, name: 'Business Cards', price: '$24.99', sku: 'BIZ-CARD-1K', desc: '1000 full-color business cards. Professional printing quality.' },
+            { id: 4004, name: 'Folders Pack', price: '$9.99', sku: 'FLD-PAK-25', desc: 'Pack of 25 durable file folders in assorted colors.' },
+            { id: 4005, name: 'Envelopes Pack', price: '$14.99', sku: 'ENV-PAK-500', desc: 'Pack of 500 professional envelopes in standard business size.' },
+            { id: 4006, name: 'Labels Roll', price: '$6.99', sku: 'LBL-ROLL-1K', desc: 'Roll of 1000 adhesive labels for printing and organization.' },
+            { id: 4007, name: 'Cardstock Pack', price: '$19.99', sku: 'CST-PAK-250', desc: 'Pack of 250 premium cardstock sheets for professional presentations.' },
+            { id: 4008, name: 'Brochure Paper', price: '$22.99', sku: 'BRO-PAP-100', desc: '100 tri-fold brochure papers with premium finish and vibrant colors.' }
+        ],
+        Networking: [
+            { id: 501, name: 'Routers', emoji: '📡', desc: 'Wireless and wired routers', type: 'subcategory' },
+            { id: 502, name: 'Switches', emoji: '🔀', desc: 'Network switches', type: 'subcategory' },
+            { id: 503, name: 'Cables & Adapters', emoji: '🔌', desc: 'Network cables and adapters', type: 'subcategory' },
+            { id: 504, name: 'Firewalls', emoji: '🔐', desc: 'Network security firewalls', type: 'subcategory' }
+        ],
+        Switches: [
+            { id: 5101, name: 'Managed Switch 24-Port', price: '$249.99', sku: 'SWC-MNG-24', desc: '24-port managed Ethernet switch with VLAN support.' },
+            { id: 5102, name: 'Unmanaged Switch 16-Port', price: '$79.99', sku: 'SWC-UNM-16', desc: '16-port unmanaged switch for basic connectivity.' },
+            { id: 5103, name: 'PoE Switch 28-Port', price: '$399.99', sku: 'SWC-POE-28', desc: '28-port PoE switch for powering network devices.' },
+            { id: 5104, name: 'Industrial Switch', price: '$599.99', sku: 'SWC-IND-001', desc: 'Rugged industrial switch for harsh environments.' },
+            { id: 5105, name: '10Gb Switch 12-Port', price: '$999.99', sku: 'SWC-10GB-12', desc: 'High-speed 10 gigabit switch for data centers.' },
+            { id: 5106, name: 'Compact Switch 8-Port', price: '$49.99', sku: 'SWC-CMP-8', desc: 'Compact 8-port switch for small offices.' },
+            { id: 5107, name: 'Stackable Switch 48-Port', price: '$1,299.99', sku: 'SWC-STK-48', desc: 'Stackable switch for enterprise networks.' },
+            { id: 5108, name: 'Smart Managed Switch', price: '$189.99', sku: 'SWC-SMT-001', desc: 'Smart managed switch with basic VLAN features.' }
+        ],
+        'Cables & Adapters': [
+            { id: 5201, name: 'Cat6 Cable 305m', price: '$79.99', sku: 'CBL-CAT6-305', desc: '305-meter Cat6 bulk Ethernet cable for networking.' },
+            { id: 5202, name: 'Cat8 Patch Cable', price: '$14.99', sku: 'CBL-CAT8-PTH', desc: '3-meter Cat8 patch cable with gold connectors.' },
+            { id: 5203, name: 'Fiber Optic Cable', price: '$129.99', sku: 'CBL-FBR-500', desc: '500-meter single-mode fiber optic cable.' },
+            { id: 5204, name: 'USB-C Network Adapter', price: '$34.99', sku: 'ADP-USB-ETH', desc: 'USB-C to Ethernet adapter for laptops.' },
+            { id: 5205, name: 'PoE Injector', price: '$49.99', sku: 'ADP-POE-INJ', desc: 'Power over Ethernet injector for PoE devices.' },
+            { id: 5206, name: 'HDMI to Ethernet', price: '$24.99', sku: 'ADP-HDM-ETH', desc: 'HDMI to Ethernet adapter for media streaming.' },
+            { id: 5207, name: 'Coaxial Cable 100m', price: '$39.99', sku: 'CBL-COX-100', desc: '100-meter high-quality coaxial cable.' },
+            { id: 5208, name: 'Lightning Network Adapter', price: '$44.99', sku: 'ADP-LTN-ETH', desc: 'Lightning to Ethernet adapter for iOS devices.' }
+        ],
+        Firewalls: [
+            { id: 5301, name: 'Desktop Firewall Pro', price: '$199.99', sku: 'FWL-DSK-PRO', desc: 'Professional desktop firewall with advanced features.' },
+            { id: 5302, name: 'Business Firewall', price: '$399.99', sku: 'FWL-BUS-001', desc: 'Business-grade firewall for SME networks.' },
+            { id: 5303, name: 'Enterprise Firewall', price: '$1,299.99', sku: 'FWL-ENT-001', desc: 'Enterprise firewall for large organizations.' },
+            { id: 5304, name: 'Cloud Firewall', price: '$299.99', sku: 'FWL-CLD-001', desc: 'Cloud-based firewall management solution.' },
+            { id: 5305, name: 'Hardware Firewall', price: '$549.99', sku: 'FWL-HW-001', desc: 'Physical hardware firewall appliance.' },
+            { id: 5306, name: 'UTM Firewall', price: '$799.99', sku: 'FWL-UTM-001', desc: 'Unified threat management firewall system.' },
+            { id: 5307, name: 'Next-Gen Firewall', price: '$1,499.99', sku: 'FWL-NGFW-001', desc: 'Next-generation firewall with AI threat detection.' },
+            { id: 5308, name: 'VPN Firewall', price: '$349.99', sku: 'FWL-VPN-001', desc: 'Firewall with integrated VPN capabilities.' }
+        ],
+        Routers: [
+            { id: 5001, name: 'WiFi 6 Router', price: '$199.99', sku: 'RTR-WF6-001', desc: 'High-speed WiFi 6 router with mesh capabilities and dual-band support.' },
+            { id: 5002, name: 'WiFi 6E Router', price: '$349.99', sku: 'RTR-WF6E-001', desc: 'Latest WiFi 6E router with tri-band and 2.5Gbps WAN port.' },
+            { id: 5003, name: 'Mesh Router System', price: '$299.99', sku: 'RTR-MESH-001', desc: 'Complete mesh WiFi system covering up to 4000 sq ft with 3-pack.' },
+            { id: 5004, name: 'Gaming Router', price: '$249.99', sku: 'RTR-GAM-001', desc: 'High-performance gaming router with DFS and low latency optimization.' },
+            { id: 5005, name: 'Business Router Pro', price: '$499.99', sku: 'RTR-BUS-001', desc: 'Enterprise-grade router for business networks with advanced security.' },
+            { id: 5006, name: 'Long Range Router', price: '$179.99', sku: 'RTR-LR-001', desc: 'Extended range WiFi router ideal for large homes and offices.' },
+            { id: 5007, name: 'Portable Router', price: '$89.99', sku: 'RTR-PORT-001', desc: 'Compact portable WiFi router perfect for travel and temporary setups.' },
+            { id: 5008, name: 'Industrial Router', price: '$599.99', sku: 'RTR-IND-001', desc: 'Heavy-duty industrial router for harsh environments and critical applications.' }
+        ],
+        Accessories: [
+            { id: 601, name: 'Headphones', emoji: '🎧', desc: 'Audio headphones', type: 'subcategory' },
+            { id: 602, name: 'USB Devices', emoji: '💿', desc: 'USB hubs and devices', type: 'subcategory' },
+            { id: 603, name: 'Power Solutions', emoji: '🔋', desc: 'Power banks and chargers', type: 'subcategory' },
+            { id: 604, name: 'Webcams', emoji: '📷', desc: 'HD and 4K webcams', type: 'subcategory' }
+        ],
+        'USB Devices': [
+            { id: 6101, name: 'USB 3.0 Hub 7-Port', price: '$34.99', sku: 'USB-HUB-7PT', desc: '7-port USB 3.0 hub with power adapter.' },
+            { id: 6102, name: 'USB-C Hub Pro', price: '$49.99', sku: 'USB-HUB-UCC', desc: 'Multi-port USB-C hub with HDMI and SD card reader.' },
+            { id: 6103, name: 'USB 2.0 Hub 4-Port', price: '$12.99', sku: 'USB-HUB-4PT', desc: 'Compact 4-port USB 2.0 hub for basic connectivity.' },
+            { id: 6104, name: 'Thunderbolt Dock', price: '$129.99', sku: 'USB-DOC-TB', desc: 'Thunderbolt 3 docking station with multiple ports.' },
+            { id: 6105, name: 'USB Card Reader', price: '$14.99', sku: 'USB-RDR-001', desc: 'Universal card reader for SD, microSD, and CompactFlash.' },
+            { id: 6106, name: 'USB MIDI Interface', price: '$79.99', sku: 'USB-MID-001', desc: 'USB MIDI interface for music production.' },
+            { id: 6107, name: 'USB-C Multiport', price: '$39.99', sku: 'USB-MUL-UCC', desc: 'USB-C multiport adapter with VGA, USB, and SD.' },
+            { id: 6108, name: 'USB KVM Switch', price: '$59.99', sku: 'USB-KVM-001', desc: '4-port USB KVM switch for controlling multiple computers.' }
+        ],
+        'Power Solutions': [
+            { id: 6201, name: 'Fast Charger 65W', price: '$34.99', sku: 'PWR-CHG-65W', desc: 'Universal fast charger with 65W power delivery.' },
+            { id: 6202, name: 'Power Bank 20000mAh', price: '$49.99', sku: 'PWR-PNK-20K', desc: '20000mAh portable power bank with 2 USB ports.' },
+            { id: 6203, name: 'Wireless Charger Pad', price: '$19.99', sku: 'PWR-CHG-WRL', desc: 'Qi-certified wireless charging pad for smartphones.' },
+            { id: 6204, name: 'Solar Power Bank', price: '$44.99', sku: 'PWR-PNK-SOL', desc: 'Solar-powered power bank with 10000mAh capacity.' },
+            { id: 6205, name: 'Travel Charger Kit', price: '$29.99', sku: 'PWR-KIT-TRV', desc: 'Complete travel charger kit with multiple adapters.' },
+            { id: 6206, name: 'Desktop Charging Dock', price: '$59.99', sku: 'PWR-DOC-001', desc: 'Multi-device desktop charging dock.' },
+            { id: 6207, name: 'Power Strip with USB', price: '$24.99', sku: 'PWR-STR-USB', desc: '6-outlet power strip with 4 USB charging ports.' },
+            { id: 6208, name: 'Car Charger Dual Port', price: '$16.99', sku: 'PWR-CAR-DL', desc: 'Dual USB car charger for fast vehicle charging.' }
+        ],
+        Webcams: [
+            { id: 6301, name: '4K Webcam Pro', price: '$149.99', sku: 'WBC-4K-PRO', desc: '4K UHD webcam with auto-focus and dual microphones.' },
+            { id: 6302, name: 'Full HD Webcam', price: '$59.99', sku: 'WBC-FHD-001', desc: '1080p Full HD webcam for video conferencing.' },
+            { id: 6303, name: 'Streaming Webcam', price: '$99.99', sku: 'WBC-STM-001', desc: 'Professional streaming webcam with adjustable field of view.' },
+            { id: 6304, name: 'Wide Angle Webcam', price: '$79.99', sku: 'WBC-WDE-001', desc: '120-degree wide angle webcam for group meetings.' },
+            { id: 6305, name: 'Ultra HD Webcam', price: '$129.99', sku: 'WBC-UHD-001', desc: 'Ultra HD 2K resolution webcam with night vision.' },
+            { id: 6306, name: 'Compact Webcam', price: '$39.99', sku: 'WBC-CMP-001', desc: 'Compact and portable webcam for travel.' },
+            { id: 6307, name: 'Gaming Webcam', price: '$89.99', sku: 'WBC-GAM-001', desc: 'Gaming-focused webcam with RGB lighting.' },
+            { id: 6308, name: 'Document Camera', price: '$199.99', sku: 'WBC-DOC-001', desc: 'Document camera for capturing and sharing documents.' }
+        ],
+        Headphones: [
+            { id: 6001, name: 'Wireless Headphones Pro', price: '$299.99', sku: 'HP-WRL-PRO', desc: 'Premium wireless headphones with active noise cancellation and 30-hour battery.' },
+            { id: 6002, name: 'Gaming Headset', price: '$149.99', sku: 'HP-GAM-001', desc: '7.1 surround sound gaming headset with USB connection and RGB lighting.' },
+            { id: 6003, name: 'Business Headset', price: '$199.99', sku: 'HP-BUS-001', desc: 'Professional wireless headset with noise cancellation for calls and meetings.' },
+            { id: 6004, name: 'Studio Headphones', price: '$399.99', sku: 'HP-STU-001', desc: 'Studio-grade headphones with accurate sound reproduction for audio professionals.' },
+            { id: 6005, name: 'Portable Headphones', price: '$79.99', sku: 'HP-PORT-001', desc: 'Lightweight portable headphones with foldable design and 20-hour battery.' },
+            { id: 6006, name: 'Earbuds Pro', price: '$249.99', sku: 'HP-EB-PRO', desc: 'True wireless earbuds with active noise cancellation and wireless charging.' },
+            { id: 6007, name: 'Budget Headphones', price: '$49.99', sku: 'HP-BUD-001', desc: 'Affordable quality headphones with good sound and comfortable fit.' },
+            { id: 6008, name: 'Sports Headphones', price: '$99.99', sku: 'HP-SPT-001', desc: 'Water-resistant sports headphones with secure fit and long battery life.' }
+        ],
+        Printers: [
+            { id: 701, name: 'Laser Printers', emoji: '🖨️', desc: 'Laser printing solutions', type: 'subcategory' },
+            { id: 702, name: 'Inkjet Printers', emoji: '🖨️', desc: 'Inkjet printing solutions', type: 'subcategory' },
+            { id: 703, name: 'Multifunction Printers', emoji: '🖨️', desc: 'All-in-one printer solutions', type: 'subcategory' },
+            { id: 704, name: 'Large Format Printers', emoji: '🖨️', desc: 'Wide format printers', type: 'subcategory' }
+        ],
+        'Inkjet Printers': [
+            { id: 7101, name: 'Home Inkjet Printer', price: '$149.99', sku: 'PRT-INK-HOM', desc: 'Affordable inkjet printer for home use.' },
+            { id: 7102, name: 'Photo Inkjet Printer', price: '$279.99', sku: 'PRT-INK-PHO', desc: 'Specialized photo inkjet printer with excellent color.' },
+            { id: 7103, name: 'Business Inkjet', price: '$199.99', sku: 'PRT-INK-BUS', desc: 'Business inkjet printer with high-volume capabilities.' },
+            { id: 7104, name: 'Portable Inkjet', price: '$129.99', sku: 'PRT-INK-PORT', desc: 'Portable battery-powered inkjet printer.' },
+            { id: 7105, name: 'Wide Format Inkjet', price: '$799.99', sku: 'PRT-INK-WF', desc: '13-inch wide format inkjet for posters.' },
+            { id: 7106, name: 'Eco-Tank Printer', price: '$349.99', sku: 'PRT-INK-ECO', desc: 'Eco-Tank inkjet with refillable ink system.' },
+            { id: 7107, name: '3D Inkjet Printer', price: '$1,299.99', sku: 'PRT-INK-3D', desc: 'Professional 3D inkjet printing system.' },
+            { id: 7108, name: 'UV Inkjet Printer', price: '$1,599.99', sku: 'PRT-INK-UV', desc: 'UV inkjet printer for specialty printing.' }
+        ],
+        'Multifunction Printers': [
+            { id: 7201, name: 'Home MFP', price: '$249.99', sku: 'PRT-MFP-HOM', desc: 'All-in-one printer with scan and copy for home.' },
+            { id: 7202, name: 'Business MFP', price: '$349.99', sku: 'PRT-MFP-BUS', desc: 'Business multifunction printer with networking.' },
+            { id: 7203, name: 'Wireless MFP', price: '$299.99', sku: 'PRT-MFP-WRL', desc: 'Wireless multifunction printer for mobile printing.' },
+            { id: 7204, name: 'Compact MFP', price: '$199.99', sku: 'PRT-MFP-CMP', desc: 'Space-saving multifunction printer.' },
+            { id: 7205, name: 'Color MFP', price: '$449.99', sku: 'PRT-MFP-CLR', desc: 'Color multifunction printer with fax capabilities.' },
+            { id: 7206, name: 'Smart MFP', price: '$399.99', sku: 'PRT-MFP-SMT', desc: 'Smart multifunction printer with cloud integration.' },
+            { id: 7207, name: 'Office MFP', price: '$599.99', sku: 'PRT-MFP-OFF', desc: 'High-capacity office multifunction device.' },
+            { id: 7208, name: 'Enterprise MFP', price: '$1,199.99', sku: 'PRT-MFP-ENT', desc: 'Enterprise multifunction system with advanced features.' }
+        ],
+        'Large Format Printers': [
+            { id: 7301, name: '24" Large Format', price: '$749.99', sku: 'PRT-LF-24', desc: '24-inch large format printer for CAD and posters.' },
+            { id: 7302, name: '36" Plotter Printer', price: '$1,299.99', sku: 'PRT-LF-36', desc: '36-inch plotter printer for engineering drawings.' },
+            { id: 7303, name: '44" Production Printer', price: '$1,999.99', sku: 'PRT-LF-44', desc: '44-inch production printer for high-volume printing.' },
+            { id: 7304, name: '54" Grand Format', price: '$2,799.99', sku: 'PRT-LF-54', desc: '54-inch grand format printer for banners.' },
+            { id: 7305, name: 'Textile Printer', price: '$3,499.99', sku: 'PRT-LF-TXT', desc: 'Large format textile printer for fabric printing.' },
+            { id: 7306, name: 'UV Flatbed Printer', price: '$2,499.99', sku: 'PRT-LF-UV', desc: 'UV flatbed printer for rigid materials.' },
+            { id: 7307, name: 'Sublimation Printer', price: '$1,799.99', sku: 'PRT-LF-SUB', desc: 'Large format sublimation printer for soft goods.' },
+            { id: 7308, name: 'Roll Printer', price: '$2,199.99', sku: 'PRT-LF-ROLL', desc: 'Large format roll-to-roll printer system.' }
+        ],
+        'Laser Printers': [
+            { id: 7001, name: 'Compact Laser Printer', price: '$399.99', sku: 'PRT-LSR-CMP', desc: 'Compact laser printer for small offices with 30 ppm print speed.' },
+            { id: 7002, name: 'Color Laser Printer', price: '$699.99', sku: 'PRT-LSR-CLR', desc: 'Full-color laser printer with 35 ppm speed and high-capacity toner.' },
+            { id: 7003, name: 'Enterprise Laser Printer', price: '$1,299.99', sku: 'PRT-LSR-ENT', desc: 'Enterprise laser printer with 55 ppm and advanced security features.' },
+            { id: 7004, name: 'Compact Color Laser', price: '$549.99', sku: 'PRT-LSR-CC', desc: 'Space-saving color laser printer perfect for growing businesses.' },
+            { id: 7005, name: 'Network Laser Printer', price: '$899.99', sku: 'PRT-LSR-NET', desc: 'Network-ready laser printer with advanced management capabilities.' },
+            { id: 7006, name: 'High Volume Laser', price: '$1,499.99', sku: 'PRT-LSR-HV', desc: 'High-volume laser printer designed for busy departments.' },
+            { id: 7007, name: 'Budget Laser Printer', price: '$299.99', sku: 'PRT-LSR-BUD', desc: 'Affordable laser printer for basic printing needs.' },
+            { id: 7008, name: 'Mobile Laser Printer', price: '$599.99', sku: 'PRT-LSR-MOB', desc: 'Portable laser printer perfect for field professionals and mobile offices.' }
+        ],
+        Storage: [
+            { id: 801, name: 'External Hard Drives', emoji: '💾', desc: 'Portable hard drives', type: 'subcategory' },
+            { id: 802, name: 'SSDs', emoji: '⚡', desc: 'Solid state drives', type: 'subcategory' },
+            { id: 803, name: 'NAS Systems', emoji: '🖥️', desc: 'Network attached storage', type: 'subcategory' },
+            { id: 804, name: 'USB Flash Drives', emoji: '💿', desc: 'Portable USB storage', type: 'subcategory' }
+        ],
+        SSDs: [
+            { id: 8101, name: '500GB SSD 2.5"', price: '$59.99', sku: 'STO-SSD-500', desc: '500GB 2.5-inch SATA SSD for upgrades.' },
+            { id: 8102, name: '1TB M.2 NVMe', price: '$89.99', sku: 'STO-SSD-1TB', desc: '1TB M.2 NVMe SSD with fast read/write speeds.' },
+            { id: 8103, name: '2TB SSD 2.5"', price: '$169.99', sku: 'STO-SSD-2TB', desc: '2TB 2.5-inch SSD for large capacity.' },
+            { id: 8104, name: '4TB NVMe Pro', price: '$329.99', sku: 'STO-SSD-4TB', desc: '4TB high-performance NVMe SSD for professionals.' },
+            { id: 8105, name: '8TB SSD Enterprise', price: '$799.99', sku: 'STO-SSD-8TB', desc: '8TB enterprise-grade SSD with high reliability.' },
+            { id: 8106, name: '250GB Portable SSD', price: '$49.99', sku: 'STO-SSD-250', desc: '250GB portable USB-C SSD for backup.' },
+            { id: 8107, name: 'Extreme Performance SSD', price: '$199.99', sku: 'STO-SSD-EXT', desc: 'Ultra-fast SSD with speeds over 3500MB/s.' },
+            { id: 8108, name: 'Data Center SSD', price: '$1,299.99', sku: 'STO-SSD-DC', desc: 'Data center grade SSD for enterprise storage.' }
+        ],
+        'NAS Systems': [
+            { id: 8201, name: '2-Bay NAS', price: '$249.99', sku: 'STO-NAS-2', desc: '2-bay NAS for personal and small office backup.' },
+            { id: 8202, name: '4-Bay NAS', price: '$449.99', sku: 'STO-NAS-4', desc: '4-bay NAS for home and small business.' },
+            { id: 8203, name: '8-Bay NAS', price: '$899.99', sku: 'STO-NAS-8', desc: '8-bay NAS for medium-sized networks.' },
+            { id: 8204, name: '12-Bay NAS', price: '$1,499.99', sku: 'STO-NAS-12', desc: '12-bay NAS for enterprise storage.' },
+            { id: 8205, name: 'Synology NAS Pro', price: '$1,799.99', sku: 'STO-NAS-SYN', desc: 'Synology NAS with advanced features.' },
+            { id: 8206, name: 'QNAP NAS System', price: '$1,999.99', sku: 'STO-NAS-QNP', desc: 'QNAP NAS with 10Gb networking.' },
+            { id: 8207, name: 'Portable NAS', price: '$349.99', sku: 'STO-NAS-PORT', desc: 'Portable 2-bay NAS with battery.' },
+            { id: 8208, name: 'Enterprise NAS Cluster', price: '$4,999.99', sku: 'STO-NAS-ENT', desc: 'Enterprise NAS cluster for large data centers.' }
+        ],
+        'USB Flash Drives': [
+            { id: 8301, name: '16GB USB 3.0', price: '$9.99', sku: 'STO-USB-16', desc: '16GB USB 3.0 flash drive for quick transfers.' },
+            { id: 8302, name: '32GB USB 3.1', price: '$14.99', sku: 'STO-USB-32', desc: '32GB USB 3.1 flash drive with fast speeds.' },
+            { id: 8303, name: '64GB Secure Drive', price: '$24.99', sku: 'STO-USB-64', desc: '64GB encrypted USB flash drive with security.' },
+            { id: 8304, name: '128GB High Speed', price: '$39.99', sku: 'STO-USB-128', desc: '128GB high-speed USB 3.1 drive.' },
+            { id: 8305, name: '256GB Ultra Capacity', price: '$69.99', sku: 'STO-USB-256', desc: '256GB ultra-capacity USB flash drive.' },
+            { id: 8306, name: 'Portable 16GB Type-C', price: '$12.99', sku: 'STO-USB-TC16', desc: '16GB USB Type-C flash drive for modern devices.' },
+            { id: 8307, name: 'Military Grade 32GB', price: '$29.99', sku: 'STO-USB-MIL', desc: '32GB military-grade encrypted USB drive.' },
+            { id: 8308, name: 'Business 64GB Drive', price: '$34.99', sku: 'STO-USB-BIZ', desc: '64GB business-class USB drive with software.' }
+        ]
+    };
+
+    let currentLevel = 'main';
+    let currentCategory = null;
+    let currentSubcategory = null;  // Track current subcategory for polling updates
+    let navigationHistory = [];
+    let lastProductCount = 0;  // Track product count for polling
+
+    // Show Section - MUST BE DEFINED BEFORE DOMContentLoaded
+    function showSection(sectionName) {
+        // Hide all sections
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('show');
+        });
+
+        // Remove back button
+        document.getElementById('backBtn').classList.remove('show');
+
+        // Reset navigation
+        currentLevel = 'main';
+        navigationHistory = [];
+
+        // Show selected section
+        if (sectionName === 'shop') {
+            document.getElementById('shop-section').classList.add('show');
+        } else if (sectionName === 'tools') {
+            document.getElementById('tools-section').classList.add('show');
+            displayToolsProducts();
+        } else if (sectionName === 'about') {
+            document.getElementById('about-section').classList.add('show');
+        } else if (sectionName === 'contact') {
+            document.getElementById('contact-section').classList.add('show');
+        } else if (sectionName === 'more') {
+            document.getElementById('more-section').classList.add('show');
+        }
+    }
+
+    // Contact About Product
+    function contactAboutProduct() {
+        closeModal();
+        showSection('contact');
+        const contactSection = document.getElementById('contact-section');
+        if (contactSection) {
+            setTimeout(() => {
+                contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }
+
+    // Search Products
+    function searchProducts() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        
+        if (!searchTerm) {
+            alert('Please enter a search term');
+            return;
+        }
+
+        let results = [];
+        
+        // Search only through main products (homepage categories)
+        if (products.main && Array.isArray(products.main)) {
+            products.main.forEach(product => {
+                if (product.name.toLowerCase().includes(searchTerm) || 
+                    (product.desc && product.desc.toLowerCase().includes(searchTerm))) {
+                    results.push(product);
+                }
+            });
+        }
+
+        if (results.length === 0) {
+            document.getElementById('searchResultMessage').innerHTML = `
+                <p style="font-size: 18px; color: #dc3545; font-weight: 600; margin-bottom: 10px;">❌ No Results Found</p>
+                <p style="color: #666;">No main products found matching "<strong>${searchTerm}</strong>"</p>
+            `;
+            document.getElementById('searchDialog').style.display = 'flex';
+            return;
+        }
+
+        // Display search results
+        const container = document.getElementById('mainProducts');
+        container.innerHTML = '';
+        
+        results.forEach(product => {
+            const card = createProductCard(product);
+            card.onclick = () => {
+                currentCategory = product.category;
+                selectProduct(product);
+            };
+            container.appendChild(card);
+        });
+
+        // Show success dialog
+        document.getElementById('searchResultMessage').innerHTML = `
+            <p style="font-size: 18px; color: #22c55e; font-weight: 600; margin-bottom: 10px;">✅ Success!</p>
+            <p style="color: #666;">Found <strong>${results.length} product${results.length !== 1 ? 's' : ''}</strong> matching "<strong>${searchTerm}</strong>"</p>
+        `;
+        document.getElementById('searchDialog').style.display = 'flex';
+    }
+    
+    function closeSearchDialog() {
+        document.getElementById('searchDialog').style.display = 'none';
+    }
+
+    // Copy to Clipboard
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Copied to clipboard: ' + text);
+        }).catch(() => {
+            alert('Failed to copy. You can manually copy: ' + text);
+        });
+    }
+
+    // Load products from localStorage or use defaults
+    function initializeProducts() {
+        // Products initialized from IndexedDB in DOMContentLoaded, not localStorage
+        console.log('Products will be loaded from IndexedDB during page initialization');
+    }
+
+    // Initialize on page load
+    initializeProducts();
+
+    // Save products to localStorage for admin page access
+    function saveProductsToLocalStorage() {
+        // localStorage removed - using IndexedDB only
+    }
+
+    // Removed localStorage save - IndexedDB is now the only storage
+
+    // IndexedDB setup for retrieving product images
+    let db;
+    const dbName = 'ShopProductDB';
+    const storeName = 'productImages';
+
+    // Initialize IndexedDB
+    function initIndexedDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(dbName, 1);
+            
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                db = request.result;
+                resolve(db);
+            };
+            
+            request.onupgradeneeded = (event) => {
+                const newDb = event.target.result;
+                if (!newDb.objectStoreNames.contains(storeName)) {
+                    newDb.createObjectStore(storeName, { keyPath: 'id' });
+                }
+            };
+        });
+    }
+
+    // Get image from IndexedDB
+    function getImageFromIndexedDB(productId) {
+        return new Promise((resolve, reject) => {
+            if (!db) {
+                reject('Database not initialized');
+                return;
+            }
+            
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.get(productId);
+            
+            request.onsuccess = () => {
+                resolve(request.result ? request.result.image : null);
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // Initialize IndexedDB when page loads
+    initIndexedDB().catch(err => console.log('IndexedDB not available:', err));
+
+    // Products are now synced via IndexedDB
+    function saveProductsToLocalStorage() {
+        // Deprecated - products are now saved via admin to IndexedDB
+        console.log('Note: Products sync via IndexedDB, not localStorage');
+    }
+
+    // Products sync is now handled via IndexedDB
+    function removeProductsFromStorage() {
+        console.log('Note: Use admin panel to manage products - synced via IndexedDB');
+    }
+
+    // IndexedDB setup for product data sync (uses same DB as admin for images)
+    let productsDb;
+    const productDbName = 'ShopProductDB';  // Same as admin to share data
+    const productStoreName = 'productData';  // Different from 'productImages' used by admin
+
+    function initProductsDatabase() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(productDbName, 2);  // Version 2 to add new store
+            
+            request.onerror = () => {
+                console.error('❌ Failed to open IndexedDB:', request.error);
+                reject(request.error);
+            };
+            
+            request.onsuccess = () => {
+                productsDb = request.result;
+                console.log('✅ IndexedDB opened for ShopProductDB');
+                console.log('   Object stores available:', Array.from(productsDb.objectStoreNames));
+                resolve(productsDb);
+            };
+            
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                console.log('🔄 Database version upgrade triggered. Current stores:', Array.from(db.objectStoreNames));
+                if (!db.objectStoreNames.contains(productStoreName)) {
+                    db.createObjectStore(productStoreName, { keyPath: 'id' });
+                    console.log('📦 Created object store: ' + productStoreName);
+                }
+            };
+        });
+    }
+
+    function saveProductsToIndexedDB(productsData) {
+        if (!productsDb) return Promise.reject('DB not initialized');
+        
+        return new Promise((resolve, reject) => {
+            const transaction = productsDb.transaction([productStoreName], 'readwrite');
+            const store = transaction.objectStore(productStoreName);
+            
+            // Clear existing and save new
+            store.clear();
+            store.put({ id: 'shopProducts', data: productsData, timestamp: Date.now() });
+            
+            transaction.oncomplete = () => {
+                console.log('💾 Products saved to IndexedDB');
+                resolve();
+            };
+            transaction.onerror = () => reject(transaction.error);
+        });
+    }
+
+    function loadProductsFromIndexedDB() {
+        if (!productsDb) return Promise.reject('DB not initialized');
+        
+        return new Promise((resolve, reject) => {
+            try {
+                const transaction = productsDb.transaction([productStoreName], 'readonly');
+                const store = transaction.objectStore(productStoreName);
+                const request = store.get('shopProducts');
+                
+                request.onsuccess = () => {
+                    if (request.result) {
+                        console.log('📖 Loaded products from IndexedDB ' + productStoreName);
+                        console.log('   Timestamp:', new Date(request.result.timestamp).toLocaleTimeString());
+                        console.log('   Categories:', Object.keys(request.result.data).join(', '));
+                        resolve(request.result.data);
+                    } else {
+                        console.log('ℹ️ No products in IndexedDB store "' + productStoreName + '" yet');
+                        resolve(null);
+                    }
+                };
+                request.onerror = () => {
+                    console.error('❌ Failed to read from IndexedDB:', request.error);
+                    reject(request.error);
+                };
+            } catch (e) {
+                console.error('❌ Error reading from IndexedDB:', e);
+                reject(e);
+            }
+        });
+    }
+
+    // Load Tools from IndexedDB
+    function loadToolsFromIndexedDB() {
+        if (!productsDb) return Promise.reject('DB not initialized');
+        
+        return new Promise((resolve, reject) => {
+            try {
+                const transaction = productsDb.transaction([productStoreName], 'readonly');
+                const store = transaction.objectStore(productStoreName);
+                const request = store.get('shopTools');
+                
+                request.onsuccess = () => {
+                    if (request.result && request.result.data) {
+                        console.log('🔧 Loaded tools from IndexedDB:', request.result.data.length, 'tools');
+                        resolve(request.result.data);
+                    } else {
+                        console.log('ℹ️ No tools in IndexedDB yet');
+                        resolve([]);
+                    }
+                };
+                request.onerror = () => {
+                    console.error('❌ Failed to read tools from IndexedDB:', request.error);
+                    reject(request.error);
+                };
+            } catch (e) {
+                console.error('❌ Error reading tools from IndexedDB:', e);
+                reject(e);
+            }
+        });
+    }
+
+    // Load Tools data separately and independently
+    // Helper function to load image from local file
+    async function loadLocalImage(filePath) {
+        try {
+            const response = await fetch(`file:///${filePath.replace(/\\/g, '/')}`);
+            if (!response.ok) throw new Error('Failed to fetch');
+            const blob = await response.blob();
+            return URL.createObjectURL(blob);
+        } catch (error) {
+            console.log('Could not load image from file path:', filePath);
+            return null;
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load products - merge hardcoded with admin-created ones
+        const loadAllProducts = () => {
+            return new Promise((resolve) => {
+                // Try Firebase first, then fallback to IndexedDB
+                initProductsDatabase().then(() => {
+                    return loadProductsFromIndexedDB();
+                }).then((indexedDBProducts) => {
+                    if (indexedDBProducts && Object.keys(indexedDBProducts).length > 0) {
+                        console.log('✅ Loaded products from IndexedDB');
+                        for (const category in indexedDBProducts) {
+                            products[category] = indexedDBProducts[category];
+                        }
+                    }
+                    
+                    // Remove deleted / legacy categories
+                    const categoriesToRemove = [
+                        'Lifting Slings', 'Lifting Sling 2-Ton', 'Lifting Sling 3-Ton',
+                        'Lifting Sling 5-Ton', 'Lifting Sling 8-Ton', 'Lifting Sling 10-Ton', 'Lifting Sling 20-Ton',
+                        'Software', 'Services', 'Office Supplies', 'Networking',
+                        'Accessories', 'Printers', 'Storage'
+                    ];
+                    for (const catToRemove of categoriesToRemove) {
+                        if (products[catToRemove]) {
+                            delete products[catToRemove];
+                        }
+                    }
+
+                    if (Array.isArray(products.main)) {
+                        products.main = products.main.filter(p => !categoriesToRemove.includes(p.name));
+                    }
+
+                    const legacyProductNames = ['New Product', 'New Best Product', 'Product New', 'Best Product'];
+                    for (const category in products) {
+                        if (Array.isArray(products[category])) {
+                            products[category] = products[category].filter(p => !legacyProductNames.includes(p.name));
+                        }
+                    }
+                    
+                    console.log('📦 Final products loaded. Categories:', Object.keys(products));
+                    resolve();
+                }).catch(err => {
+                    console.error('Error loading from IndexedDB:', err);
+                    resolve();
+                });
+            });
+        };
+        
+        // Load products when page loads
+        loadAllProducts().then(() => {
+            console.log('📦 Current products loaded. Categories:', Object.keys(products));
+            
+            // Calculate initial product count
+            for (const category in products) {
+                if (Array.isArray(products[category])) {
+                    for (const product of products[category]) {
+                        if (product.stock !== undefined && product.type !== 'subcategory') {
+                            lastProductCount++;
+                        }
+                    }
+                }
+            }
+            console.log('📊 Initial product count:', lastProductCount);
+            
+            displayMainProducts();
+            
+        }).catch(err => {
+            console.error('Failed to initialize database:', err);
+            // Fall back to localStorage
+            const stored = localStorage.getItem('shopProducts');
+            if (stored) {
+                const loadedProducts = JSON.parse(stored);
+                for (let category in products) {
+                    delete products[category];
+                }
+                for (const category in loadedProducts) {
+                    if (Array.isArray(loadedProducts[category])) {
+                        products[category] = loadedProducts[category];
+                    }
+                }
+            }
+            displayMainProducts();
+        });
+        
+        // Products sync via IndexedDB polling (see interval below)
+        // Removed old localStorage storage event listener - now using IndexedDB polling
+        
+        // Listen for product updates from admin panel
+
+        // FIREBASE REAL-TIME SYNC: Listen for cloud data updates
+        let firebaseUnsubscribe = null;
+        let firebaseToolsUnsubscribe = null;
+        
+        // Start listening to Firebase updates after page loads
+        setTimeout(() => {
+            try {
+                // Listen to product updates from Firebase
+                listenToProductUpdates((firebaseProducts) => {
+                    if (firebaseProducts && Object.keys(firebaseProducts).length > 0) {
+                        console.log('🔄 FIREBASE SYNC: Products updated from cloud');
+                        
+                        // Update local products with Firebase data
+                        for (const category in firebaseProducts) {
+                            products[category] = firebaseProducts[category];
+                        }
+                        
+                        // Refresh display based on current view
+                        if (currentLevel === 'main') {
+                            displayMainProducts();
+                            refreshToolsDisplay();
+                        } else if (currentLevel === 'subcategory') {
+                            refreshSubcategoryDisplay();
+                        } else if (currentLevel === 'category') {
+                            showCategoryProducts(currentCategory);
+                        }
+                        
+                        console.log('✅ Firebase sync applied to display');
+                    }
+                }).then((unsubscribe) => {
+                    firebaseUnsubscribe = unsubscribe;
+                    console.log('✅ Listening to Firebase product updates');
+                }).catch((error) => {
+                    console.warn('⚠️ Firebase listening failed (will use IndexedDB polling):', error);
+                });
+                
+                // Listen to tools updates from Firebase
+                listenToToolsUpdates((firebaseTools) => {
+                    if (firebaseTools && firebaseTools.length > 0) {
+                        console.log('🔄 FIREBASE SYNC: Tools updated from cloud');
+                        if (currentLevel === 'tools' || currentLevel === 'main') {
+                            refreshToolsDisplay();
+                        }
+                    }
+                }).then((unsubscribe) => {
+                    firebaseToolsUnsubscribe = unsubscribe;
+                    console.log('✅ Listening to Firebase tools updates');
+                }).catch((error) => {
+                    console.warn('⚠️ Firebase tools listening failed:', error);
+                });
+            } catch (error) {
+                console.warn('⚠️ Firebase initialization error:', error);
+            }
+        }, 1000);
+
+        // REAL-TIME SYNC: Poll IndexedDB every 500ms for changes from admin
+        let lastIndexedDBTimestamp = 0;
+        let lastIndexedDBHash = '';
+        
+        setInterval(function() {
+            try {
+                loadProductsFromIndexedDB().then((indexedDBProducts) => {
+                    if (indexedDBProducts) {
+                        // Create a hash of the current data to detect ANY changes
+                        const currentHash = JSON.stringify(indexedDBProducts);
+                        
+                        // If data changed (not just count), update products
+                        if (currentHash !== lastIndexedDBHash) {
+                            console.log(`\n🔄 SYNC DETECTED: Data changed from IndexedDB`);
+                            lastIndexedDBHash = currentHash;
+                            
+                            // Count total products
+                            let newProductCount = 0;
+                            for (const category in indexedDBProducts) {
+                                if (Array.isArray(indexedDBProducts[category])) {
+                                    for (const product of indexedDBProducts[category]) {
+                                        if (product.stock !== undefined && product.type !== 'subcategory') {
+                                            newProductCount++;
+                                        }
+                                    }
+                                }
+                            }
+                            lastProductCount = newProductCount;
+                            
+                            // Use loadAllProducts to properly merge hardcoded + admin data
+                            loadAllProducts().then(() => {
+                                console.log('📊 Products updated via loadAllProducts merge, current view level:', currentLevel);
+                                
+                                // Update display based on current view
+                                if (currentLevel === 'main') {
+                                    console.log('   ✅ Updating main page display');
+                                    displayMainProducts();
+                                    refreshToolsDisplay(); // Also refresh tools if visible
+                                } else if (currentLevel === 'subcategory') {
+                                    console.log('   ✅ Updating subcategory page display');
+                                    refreshSubcategoryDisplay();
+                                } else if (currentLevel === 'category') {
+                                    console.log('   ✅ Updating category page display');
+                                    showCategoryProducts(currentCategory);
+                                }
+                                
+                                console.log('✅ Sync complete\n');
+                            }).catch(err => {
+                                console.error('Error during sync:', err);
+                            });
+                        }
+                    }
+                }).catch(err => {
+                    // Silent fail - just means IndexedDB not ready yet
+                });
+            } catch (e) {
+                // Silent fail for polling
+            }
+        }, 500);
+
+        // REAL-TIME SYNC: Poll IndexedDB every 2000ms for tools changes from admin panel
+        let lastToolsHash = '';
+        
+        setInterval(function() {
+            try {
+                loadToolsFromIndexedDB().then((toolsArray) => {
+                    if (toolsArray && toolsArray.length >= 0) {
+                        // Create a hash of the current tools data
+                        const currentHash = JSON.stringify(toolsArray);
+                        
+                        // If tools data changed, refresh display
+                        if (currentHash !== lastToolsHash) {
+                            lastToolsHash = currentHash;
+                            console.log(`🔄 Tools sync detected: ${toolsArray.length} tools`);
+                            
+                            // Refresh tools display if visible
+                            if (currentLevel === 'main' || currentLevel === 'tools') {
+                                refreshToolsDisplay();
+                            }
+                        }
+                    }
+                }).catch(err => {
+                    // Silent fail - just means IndexedDB not ready yet
+                });
+            } catch (e) {
+                // Silent fail for polling
+            }
+        }, 2000);
+    });
+
+    // Refresh subcategory display during polling updates
+    function refreshSubcategoryDisplay() {
+        if (!currentSubcategory) return;
+        
+        const container = document.getElementById('subcategoryProducts');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        const subcategoryProducts = products[currentSubcategory] || [];
+        console.log('🔄 Refreshing subcategory display for "' + currentSubcategory + '": ' + subcategoryProducts.length + ' products');
+        
+        if (subcategoryProducts.length > 0) {
+            subcategoryProducts.forEach(product => {
+                const card = createProductCard(product);
+                card.onclick = () => selectProduct(product);
+                container.appendChild(card);
+            });
+        } else {
+            console.warn('⚠️ No products found in "' + currentSubcategory + '"');
+        }
+    }
+
+    // Refresh tools display during polling updates
+
+    // Display Main Products
+    function displayMainProducts() {
+        const container = document.getElementById('mainProducts');
+        container.innerHTML = '';
+        
+        console.log('displayMainProducts called, products object:', products);
+        
+        // Only display the 8 main categories
+        if (products.main && Array.isArray(products.main)) {
+            products.main.forEach(product => {
+                const card = createProductCard(product);
+                card.onclick = () => selectProduct(product);
+                container.appendChild(card);
+            });
+            console.log('Displayed', products.main.length, 'main categories');
+        }
+        
+        console.log('Main products display complete - no individual products shown');
+    }
+
+    // Refresh tools display during polling updates
+    function refreshToolsDisplay() {
+        if (currentLevel !== 'main' && currentLevel !== 'tools') return;
+        
+        const container = document.getElementById('toolsProducts');
+        if (!container || container.offsetParent === null) return; // Not visible
+        
+        console.log('🔄 Refreshing tools display...');
+        
+        // Load and display tools from IndexedDB
+        loadToolsFromIndexedDB().then(toolsArray => {
+            container.innerHTML = '';
+            
+            if (!toolsArray || toolsArray.length === 0) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">No tools available.</p>';
+                return;
+            }
+            
+            console.log('   ✅ Refreshed', toolsArray.length, 'tools');
+            
+            toolsArray.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const imageDisplay = tool.image ? 
+                    `<img src="${tool.image}" alt="${tool.name}" style="width: 100%; height: 100%; object-fit: cover;">` : 
+                    '<span style="font-size: 60px;">🔧</span>';
+                
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${imageDisplay}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${tool.name}</div>
+                        <div class="product-desc">${tool.desc || 'Professional tool'}</div>
+                        <div style="color: #f59e0b; font-weight: 700; font-size: 18px; margin: 10px 0;">$${tool.price}</div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 10px;">SKU: ${tool.sku}</div>
+                        <button class="btn-view" onclick="event.stopPropagation()">View Details</button>
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    alert(`Tool: ${tool.name}\nPrice: $${tool.price}\nSKU: ${tool.sku}\n\n${tool.desc}`);
+                };
+                
+                container.appendChild(card);
+            });
+        }).catch(err => {
+            console.error('Error refreshing tools:', err);
+        });
+    }
+
+    // Display Tools Products - Show tools directly
+    function displayToolsProducts() {
+        const container = document.getElementById('toolsProducts');
+        container.innerHTML = '';
+        
+        // Load tools from IndexedDB (synced from admin)
+        loadToolsFromIndexedDB().then(toolsArray => {
+            console.log('🔧 Displaying tools:', toolsArray.length, 'tools loaded');
+            
+            if (!toolsArray || toolsArray.length === 0) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">No tools available at the moment. Check back soon!</p>';
+                return;
+            }
+            
+            // Display each tool as a product card
+            toolsArray.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const imageDisplay = tool.image ? 
+                    `<img src="${tool.image}" alt="${tool.name}" style="width: 100%; height: 100%; object-fit: cover;">` : 
+                    '<span style="font-size: 60px;">🔧</span>';
+                
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${imageDisplay}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${tool.name}</div>
+                        <div class="product-desc">${tool.desc || 'Professional tool'}</div>
+                        <div style="color: #f59e0b; font-weight: 700; font-size: 18px; margin: 10px 0;">$${tool.price}</div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 10px;">SKU: ${tool.sku}</div>
+                        <button class="btn-view" onclick="event.stopPropagation()">View Details</button>
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    alert(`Tool: ${tool.name}\nPrice: $${tool.price}\nSKU: ${tool.sku}\n\n${tool.desc}`);
+                };
+                
+                container.appendChild(card);
+            });
+        }).catch(err => {
+            console.error('Error loading tools:', err);
+            container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">Error loading tools.</p>';
+        });
+    }
+    
+    // Show Tool Category Products
+    function showToolCategory(categoryName) {
+        navigationHistory.push('tools');
+        
+        const container = document.getElementById('categoryProducts');
+        container.innerHTML = '';
+        
+        document.getElementById('categoryTitle').textContent = `🔧 ${categoryName}`;
+        
+        // Get tools from the specific category
+        const toolsCategories = products.toolsCategories || {};
+        const categoryProducts = toolsCategories[categoryName] || [];
+        
+        console.log('Showing tool category:', categoryName, '- Products:', categoryProducts.length);
+        
+        if (categoryProducts.length > 0) {
+            categoryProducts.forEach(product => {
+                const card = createProductCard(product);
+                card.onclick = () => selectProduct(product);
+                container.appendChild(card);
+            });
+        } else {
+            container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">No products in this category.</p>';
+        }
+
+        document.getElementById('tools-section').classList.remove('show');
+        document.getElementById('category-section').classList.add('show');
+        document.getElementById('backBtn').classList.add('show');
+        currentLevel = 'tool-category';
+        currentCategory = categoryName;
+    }
+
+    // Search Tools
+    function searchTools() {
+        const query = document.getElementById('toolsSearchInput').value.toLowerCase().trim();
+        const container = document.getElementById('toolsProducts');
+        
+        if (query === '') {
+            displayToolsProducts();
+            return;
+        }
+        
+        console.log('🔍 Searching tools for:', query);
+        
+        // Load tools and filter by search query
+        loadToolsFromIndexedDB().then(toolsArray => {
+            const filtered = toolsArray.filter(tool => 
+                (tool.name && tool.name.toLowerCase().includes(query)) ||
+                (tool.desc && tool.desc.toLowerCase().includes(query)) ||
+                (tool.sku && tool.sku.toLowerCase().includes(query)) ||
+                (tool.price && tool.price.toString().includes(query))
+            );
+            
+            console.log('✅ Found', filtered.length, 'matching tools');
+            container.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">No tools found matching your search.</p>';
+                return;
+            }
+            
+            // Display filtered tools
+            filtered.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const imageDisplay = tool.image ? 
+                    `<img src="${tool.image}" alt="${tool.name}" style="width: 100%; height: 100%; object-fit: cover;">` : 
+                    '<span style="font-size: 60px;">🔧</span>';
+                
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${imageDisplay}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${tool.name}</div>
+                        <div class="product-desc">${tool.desc || 'Professional tool'}</div>
+                        <div style="color: #f59e0b; font-weight: 700; font-size: 18px; margin: 10px 0;">$${tool.price}</div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 10px;">SKU: ${tool.sku}</div>
+                        <button class="btn-view" onclick="event.stopPropagation()">View Details</button>
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    alert(`Tool: ${tool.name}\nPrice: $${tool.price}\nSKU: ${tool.sku}\n\n${tool.desc}`);
+                };
+                
+                container.appendChild(card);
+            });
+        }).catch(err => {
+            console.error('Error searching tools:', err);
+            container.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #999;">Error searching tools.</p>';
+        });
+    }
+
+    // Reload products from localStorage
+    function reloadProductsFromStorage() {
+        console.log('\n📱 RELOAD FROM INDEXEDDB');
+        loadProductsFromIndexedDB().then(indexedDBProducts => {
+            if (indexedDBProducts) {
+                console.log('   ✅ Loaded from IndexedDB');
+                for (let category in products) {
+                    delete products[category];
+                }
+                for (const category in indexedDBProducts) {
+                    if (Array.isArray(indexedDBProducts[category])) {
+                        products[category] = indexedDBProducts[category];
+                    }
+                }
+            } else {
+                console.log('   ℹ️ IndexedDB empty, no products available');
+            }
+        }).catch(err => {
+            console.warn('Error loading from IndexedDB:', err);
+        });
+    }
+
+    // Create Product Card
+    function createProductCard(product) {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        
+        // Check stock status
+        const stock = product.stock ? parseInt(product.stock) : 0;
+        const isSoldOut = stock === 0;
+        
+        // Only disable if it's an actual product (has stock property), not a category
+        if (isSoldOut && product.stock !== undefined) {
+            card.style.opacity = '0.6';
+            card.style.pointerEvents = 'none';
+        }
+        
+        // Initialize image content (no emoji fallback)
+        let imageContent = '';
+        
+        // Priority 0: Check if this is a category, subcategory, or main-category with an image
+        if ((product.type === 'category' || product.type === 'subcategory' || product.type === 'main-category') && product.image) {
+            console.log('✅ Found image for', product.name, '- image length:', product.image.length);
+            imageContent = `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        } else if ((product.type === 'category' || product.type === 'subcategory' || product.type === 'main-category') && !product.image) {
+            console.log('❌ No image for', product.name, '- type:', product.type);
+        }
+        // Priority 1: Check if current category is Lifting Sling 2-Ton
+        else if (currentCategory === 'Lifting Sling 2-Ton') {
+            imageContent = `<img src="file:///C:/Users/andre/Downloads/images/2%20tons.jpg" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        }
+        // Priority 2: Check if current category is Lifting Sling 3-Ton
+        else if (currentCategory === 'Lifting Sling 3-Ton') {
+            imageContent = `<img src="file:///C:/Users/andre/Downloads/images/RS3X.jpg" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        }
+        // Priority 4: Check if product has an image property (from upload)
+        else if (product.image) {
+            imageContent = `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        }
+        // Priority 5: Check if product has imageName (from IndexedDB)
+        else if (product.imageName) {
+            // Load image from IndexedDB asynchronously
+            getImageFromIndexedDB(product.id).then(imageData => {
+                if (imageData) {
+                    const imageDiv = card.querySelector('.product-image');
+                    if (imageDiv) {
+                        imageDiv.innerHTML = `<img src="${imageData}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                    }
+                }
+            }).catch(err => console.log('No image for product:', product.id));
+            
+            imageContent = '';
+        }
+        
+        // Determine status
+        let statusClass = 'status-in-stock';
+        let statusText = 'In Stock';
+        if (stock === 0) {
+            statusClass = 'status-out-of-stock';
+            statusText = 'Out of Stock';
+        } else if (stock <= 20) {
+            statusClass = 'status-low-stock';
+            statusText = 'Low Stock';
+        }
+        
+        // Only show SOLD OUT overlay for actual products, not categories
+        const soldOutOverlay = isSoldOut && product.stock !== undefined ? '<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 24px;">SOLD OUT</div>' : '';
+        
+        // Determine stock status with light indicator
+        let stockStatusDisplay = '';
+        if (product.stock !== undefined) {
+            if (stock === 0) {
+                stockStatusDisplay = `<div style="margin: 8px 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #dc3545; display: inline-block;"></span>
+                    Out of Stock (${stock})
+                </div>`;
+            } else if (stock <= 20) {
+                stockStatusDisplay = `<div style="margin: 8px 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #ffc107; display: inline-block;"></span>
+                    Low Stock (${stock})
+                </div>`;
+            } else {
+                stockStatusDisplay = `<div style="margin: 8px 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #28a745; display: inline-block;"></span>
+                    In Stock (${stock})
+                </div>`;
+            }
+        }
+        
+        card.innerHTML = `
+            <div class="product-image" style="position: relative;">${imageContent}${soldOutOverlay}</div>
+            <div class="product-info">
+                <div class="product-name">${product.name}</div>
+                ${product.price ? `<div class="product-price">Price: ${product.price}</div>` : ''}
+                ${product.desc ? `<div class="product-desc" style="font-size: 12px; color: #666; margin: 5px 0; max-height: 50px; overflow: hidden;">Description: ${product.desc}</div>` : ''}
+                ${product.stock !== undefined ? `<div class="product-stock-info" style="font-size: 11px; color: #999; margin: 3px 0;">Stock: ${product.stock}</div>` : ''}
+                <div class="product-stock">${stockStatusDisplay}</div>
+                <button class="btn-view" ${isSoldOut && product.stock !== undefined ? 'disabled' : ''} style="${isSoldOut && product.stock !== undefined ? 'opacity: 0.6; cursor: not-allowed;' : ''}" onclick="selectProduct(this.closest('.product-card').__product)">View Details</button>
+            </div>
+        `;
+        return card;
+    }
+
+    // Select Product
+    function selectProduct(product) {
+        if (product.type === 'category') {
+            showCategoryProducts(product.name);
+        } else if (product.type === 'subcategory') {
+            showSubcategoryProducts(product.name);
+        } else {
+            showProductDetail(product);
+        }
+    }
+
+    // Show Category Products
+    function showCategoryProducts(categoryName) {
+        navigationHistory.push('main');
+        
+        // IMPORTANT: Reload from localStorage first to get any new products added by admin
+        reloadProductsFromStorage();
+        
+        const container = document.getElementById('categoryProducts');
+        container.innerHTML = '';
+        
+        document.getElementById('categoryTitle').textContent = categoryName;
+        
+        const categoryProducts = products[categoryName] || [];
+        
+        if (categoryProducts.length > 0) {
+            categoryProducts.forEach(product => {
+                const card = createProductCard(product);
+                card.onclick = () => selectProduct(product);
+                container.appendChild(card);
+            });
+        }
+
+        document.getElementById('shop-section').classList.remove('show');
+        document.getElementById('category-section').classList.add('show');
+        document.getElementById('backBtn').classList.add('show');
+        currentLevel = 'category';
+        currentCategory = categoryName;
+    }
+
+    // Show Subcategory Products
+    function showSubcategoryProducts(subcategoryName) {
+        navigationHistory.push('category');
+        currentSubcategory = subcategoryName;  // Track current subcategory
+        
+        console.log('\n🔍 SUBCATEGORY CLICK: ' + subcategoryName);
+        console.log('📱 Before reload - localStorage.shopProducts:', localStorage.getItem('shopProducts') ? 'EXISTS' : 'MISSING');
+        
+        // IMPORTANT: Reload from localStorage first to get any new products added by admin
+        reloadProductsFromStorage();
+        
+        const container = document.getElementById('subcategoryProducts');
+        container.innerHTML = '';
+        
+        document.getElementById('subcategoryTitle').textContent = subcategoryName;
+        
+        // Show sync status
+        const syncStatus = document.getElementById('syncStatus');
+        syncStatus.style.display = 'block';
+        
+        // Use combined key format: "Category_Subcategory"
+        const combinedKey = `${currentCategory}_${subcategoryName}`;
+        const subcategoryProducts = products[combinedKey] || [];
+        console.log('✅ Products found for "' + combinedKey + '":', subcategoryProducts.length);
+        if (subcategoryProducts.length > 0) {
+            console.log('   Product names:', subcategoryProducts.map(p => p.name).join(', '));
+        }
+        
+        if (subcategoryProducts.length > 0) {
+            subcategoryProducts.forEach(product => {
+                const card = createProductCard(product);
+                card.onclick = () => selectProduct(product);
+                container.appendChild(card);
+            });
+        } else {
+            console.warn('⚠️ No products found! Check if subcategory name matches.');
+        }
+
+        document.getElementById('category-section').classList.remove('show');
+        document.getElementById('subcategory-section').classList.add('show');
+        currentLevel = 'subcategory';
+        
+        // Hide sync status after 2 seconds
+        setTimeout(() => {
+            syncStatus.style.display = 'none';
+        }, 2000);
+    }
+
+    // Show Product Detail
+    function showProductDetail(product) {
+        document.getElementById('modalProductName').textContent = product.name;
+        document.getElementById('modalProductDesc').textContent = product.desc;
+        document.getElementById('modalProductPrice').textContent = product.price || 'Contact for quote';
+        document.getElementById('modalProductCategory').textContent = currentCategory || 'Product';
+        document.getElementById('modalProductStock').textContent = product.stock || '0';
+        
+        // Add product image if it exists
+        let imageHTML = '';
+        let imageSrc = '';
+        if (product.image) {
+            imageSrc = product.image;
+            imageHTML = `<img src="${product.image}" alt="${product.name}" style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 20px; cursor: pointer;" onclick="openImageViewer('${product.image}')">`;
+        } else if (currentCategory === 'Lifting Sling 3-Ton') {
+            imageSrc = 'file:///C:/Users/andre/Downloads/images/RS3X.jpg';
+            imageHTML = `<img src="file:///C:/Users/andre/Downloads/images/RS3X.jpg" alt="${product.name}" style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 20px; cursor: pointer;" onclick="openImageViewer('file:///C:/Users/andre/Downloads/images/RS3X.jpg')">`;
+        }
+        document.getElementById('modalProductImage').innerHTML = imageHTML;
+        
+        document.getElementById('productModal').classList.add('show');
+    }
+
+    // Open Image Viewer
+    function openImageViewer(imageSrc) {
+        document.getElementById('viewerImage').src = imageSrc;
+        document.getElementById('imageViewerModal').style.display = 'flex';
+    }
+
+    // Close Image Viewer
+    function closeImageViewer() {
+        document.getElementById('imageViewerModal').style.display = 'none';
+    }
+
+    // Close Modal
+    function closeModal() {
+        document.getElementById('productModal').classList.remove('show');
+    }
+
+    // Go Back
+    function goBack() {
+        if (currentLevel === 'subcategory') {
+            document.getElementById('subcategory-section').classList.remove('show');
+            document.getElementById('category-section').classList.add('show');
+            currentLevel = 'category';
+        } else if (currentLevel === 'tool-category') {
+            // Going back from tool category to tools section
+            document.getElementById('category-section').classList.remove('show');
+            document.getElementById('tools-section').classList.add('show');
+            currentLevel = 'main';
+            navigationHistory = [];
+        } else if (currentLevel === 'category') {
+            document.getElementById('category-section').classList.remove('show');
+            document.getElementById('shop-section').classList.add('show');
+            document.getElementById('backBtn').classList.remove('show');
+            currentLevel = 'main';
+            navigationHistory = [];
+        }
+    }
+
+
+
+    // Admin Panel - Open Stock Editor
+    function openAdminPanel(categoryName) {
+        const categoryProducts = products[categoryName] || [];
+        
+        if (categoryProducts.length === 0) {
+            alert('No products in this category');
+            return;
+        }
+
+        let html = `<h3 style="margin-top: 20px; margin-bottom: 15px;">Products in ${categoryName}</h3>`;
+        html += '<div style="background: #f5f5f5; padding: 15px; border-radius: 8px;">';
+        
+        categoryProducts.forEach(product => {
+            if (product.type === 'subcategory') return; // Skip subcategories
+            
+            html += `
+                <div style="background: white; padding: 12px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <strong>${product.name}</strong>
+                            <p style="margin: 5px 0; color: #666; font-size: 14px;">SKU: ${product.sku || 'N/A'} | Price: ${product.price || 'N/A'}</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <label style="font-weight: bold;">Stock:</label>
+                            <input type="number" id="stock-${product.id}" value="${product.stock || '0'}" min="0" style="width: 60px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        document.getElementById('adminStockList').innerHTML = html;
+        document.getElementById('adminModal').classList.add('show');
+        
+        // Store current category for saving
+        window.currentEditingCategory = categoryName;
+    }
+
+    // Close Admin Modal
+    function closeAdminModal() {
+        document.getElementById('adminModal').classList.remove('show');
+    }
+
+    // Save Stock Changes
+    function saveStockChanges() {
+        const categoryName = window.currentEditingCategory;
+        const categoryProducts = products[categoryName] || [];
+        
+        categoryProducts.forEach(product => {
+            if (product.type === 'subcategory') return;
+            
+            const stockInput = document.getElementById(`stock-${product.id}`);
+            if (stockInput) {
+                product.stock = stockInput.value;
+            }
+        });
+        
+        alert('Stock levels updated successfully!');
+        closeAdminModal();
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('productModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
+    // Close admin modal when clicking outside
+    document.getElementById('adminModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeAdminModal();
+        }
+    });
+
+    // Listen for admin stock updates
+    window.addEventListener('adminProductUpdated', function(event) {
+        const { subcategory, productId, stock, status } = event.detail;
+        
+        console.log('Stock update received:', { subcategory, productId, stock, status });
+        console.log('Current page state:', { currentLevel, currentCategory });
+        
+        // Update the product data in memory from any category
+        let productUpdated = false;
+        for (const category in products) {
+            const categoryProducts = products[category];
+            if (Array.isArray(categoryProducts)) {
+                const product = categoryProducts.find(p => p.id === productId);
+                if (product) {
+                    product.stock = stock;
+                    product.status = status;
+                    console.log('Updated product in category:', category, product);
+                    productUpdated = true;
+                    break;
+                }
+            }
+        }
+        
+        // Update UI based on current view
+        if (currentLevel === 'subcategory') {
+            console.log('Updating card for subcategory view');
+            updateProductCardOnPage(productId, stock, status);
+        } else if (currentLevel === 'category') {
+            console.log('Updating card for category view');
+            updateProductCardOnPage(productId, stock, status);
+        } else if (currentLevel === 'main') {
+            // If on main page, reload to reflect changes
+            console.log('Reloading main products');
+            displayMainProducts();
+        }
+    });
+
+    // Update specific product card on the page
+    function updateProductCardOnPage(productId, stock, status) {
+        console.log('updateProductCardOnPage called with:', { productId, stock, status });
+        
+        const cards = document.querySelectorAll('.product-card');
+        console.log('Found', cards.length, 'product cards');
+        
+        let updated = false;
+        cards.forEach((card, index) => {
+            // Look for the product ID in button onclick attributes
+            const buttons = card.querySelectorAll('button');
+            
+            buttons.forEach(btn => {
+                const onclick = btn.getAttribute('onclick');
+                console.log('Button onclick:', onclick);
+                
+                // Check if this button's onclick contains our productId
+                if (onclick && onclick.includes('selectProduct') && onclick.includes(productId.toString())) {
+                    console.log('Found matching product card at index', index);
+                    updated = true;
+                    
+                    // Update button state based on stock
+                    if (stock === 0) {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.6';
+                        btn.style.cursor = 'not-allowed';
+                        card.style.opacity = '0.6';
+                        card.style.pointerEvents = 'none';
+                        console.log('Set card to sold out');
+                    } else {
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                        card.style.opacity = '1';
+                        card.style.pointerEvents = 'auto';
+                        console.log('Set card to available');
+                    }
+                }
+            });
+        });
+        
+        // Also update product detail modal if it's open and showing this product
+        const modalStockElement = document.getElementById('modalProductStock');
+        if (modalStockElement && document.getElementById('productModal').classList.contains('show')) {
+            modalStockElement.textContent = stock;
+            console.log('Updated modal stock display to:', stock);
+        }
+        
+        if (!updated) {
+            console.log('No matching product card found - reloading page');
+            location.reload();
+        }
+    }
+</script>
+<script src="firebase-config.js"></script>
+</body>
+</html>

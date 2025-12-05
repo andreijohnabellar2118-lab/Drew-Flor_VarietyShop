@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Drew & Flor Variety Shop</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            color: white;
+            padding: 30px 0;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+            border-bottom: 4px solid;
+            border-image: linear-gradient(90deg, #3b82f6 0%, #1e40af 100%) 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            animation: pulse 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        header .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        header a {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.4s ease;
+            pointer-events: none;
+        }
+
+        header a:hover::before {
+            left: 100%;
+        }
+
+        header a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .content {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            max-height: 600px;
+            overflow-y: auto;
+            border-left: 5px solid;
+            border-image: linear-gradient(180deg, #3b82f6 0%, #1e40af 100%) 1;
+            animation: slideDown 0.4s ease;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar:hover {
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            margin-bottom: 10px;
+        }
+
+        .category-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: left;
+            color: #4b5563;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-btn::before {
+            content: '';
+            position: absolute;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            transition: left 0.3s ease;
+            pointer-events: none;
+        }
+
+        .category-btn:hover::before {
+            left: 100%;
+        }
+
+        .category-btn:hover {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+            transform: translateX(6px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.5);
+            transform: translateX(4px);
+        }
+
+        .main-panel {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            animation: slideUp 0.4s ease;
+            transition: all 0.3s ease;
+            border-top: 4px solid transparent;
+            border-image: linear-gradient(90deg, #3b82f6 0%, #1e40af 100%) 1;
+        }
+
+        .main-panel:hover {
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        }
+
+        .breadcrumb {
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #6b7280;
+            animation: slideDown 0.4s ease;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border-radius: 8px;
+            border-left: 3px solid #3b82f6;
+            display: none;
+        }
+
+        .breadcrumb a {
+            color: #3b82f6;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 0 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+            color: #1e40af;
+        }
+
+        h2 {
+            margin-bottom: 24px;
+            color: #1f2937;
+            font-size: 24px;
+            position: relative;
+            padding-bottom: 12px;
+            animation: slideDown 0.4s ease;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            border-radius: 2px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            animation: slideDown 0.4s ease;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e5e7eb;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .controls button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .controls button:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.3px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(59, 130, 246, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #b92333 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(220, 53, 69, 0.45);
+        }
+
+        .btn-danger:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            color: #495057;
+            font-weight: 700;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #dee2e6 0%, #c8cdd2 100%);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #0c5460 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(23, 162, 184, 0.45);
+        }
+
+        .btn-info:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(40, 167, 69, 0.45);
+        }
+
+        .btn-success:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 28px rgba(255, 152, 0, 0.45);
+        }
+
+        .btn-warning:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-sm {
+            font-size: 12px !important;
+            padding: 8px 14px !important;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12) !important;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .products-grid > * {
+            animation: slideUp 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .products-grid > *:nth-child(1) { animation-delay: 0.05s; }
+        .products-grid > *:nth-child(2) { animation-delay: 0.1s; }
+        .products-grid > *:nth-child(3) { animation-delay: 0.15s; }
+        .products-grid > *:nth-child(4) { animation-delay: 0.2s; }
+        .products-grid > *:nth-child(5) { animation-delay: 0.25s; }
+        .products-grid > *:nth-child(n+6) { animation-delay: 0.3s; }
+
+        .product-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .product-card:hover::before {
+            left: 100%;
+        }
+
+        .product-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.35);
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        .product-card.selected {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            border-color: #3b82f6;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .product-image:hover {
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.08);
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #1f2937;
+            transition: all 0.3s ease;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card:hover .product-name {
+            color: #3b82f6;
+        }
+
+        .product-price {
+            color: #28a745;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #d4edda 0%, rgba(212, 237, 218, 0.3) 100%);
+            padding: 6px 8px;
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover .product-price {
+            transform: translateX(2px);
+        }
+
+        .product-stock {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-stock::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .stock-in {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 1px solid #b1dfbb;
+        }
+
+        .stock-low {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+
+        .stock-out {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .product-actions button {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            font-size: 13px;
+            letter-spacing: 0.2px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(0);
+        }
+
+        .product-actions button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        .product-actions button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .product-actions button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.4s ease;
+            pointer-events: none;
+        }
+
+        .product-actions button:hover::before {
+            left: 100%;
+        }
+
+        .product-actions button:hover {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .product-actions button:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .product-actions .btn-edit {
+            background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.25);
+            border-radius: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .product-actions .btn-edit:hover {
+            background: linear-gradient(135deg, #003d82 0%, #002d5c 100%);
+            box-shadow: 0 8px 24px rgba(0, 123, 255, 0.4);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .product-actions .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #b92333 100%);
+            color: white;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.25);
+            border-radius: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .product-actions .btn-delete:hover {
+            background: linear-gradient(135deg, #b92333 0%, #8b1a26 100%);
+            box-shadow: 0 8px 24px rgba(220, 53, 69, 0.4);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+            color: #9ca3af;
+            animation: slideUp 0.4s ease;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            25% { transform: translateY(-8px); }
+            50% { transform: translateY(0); }
+            75% { transform: translateY(-4px); }
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #1f2937;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 16px;
+            background: linear-gradient(135deg, transparent 0%, rgba(59, 130, 246, 0.05) 100%);
+            margin: -32px -32px 24px -32px;
+            padding: 20px 32px 16px 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            animation: slideDown 0.4s ease;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: white;
+        }
+
+        .form-group input:hover,
+        .form-group textarea:hover,
+        .form-group select:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            background: rgba(59, 130, 246, 0.02);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            animation: slideUp 0.4s ease 0.2s both;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-actions button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            letter-spacing: 0.2px;
+        }
+
+        .form-actions button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.3s ease;
+            pointer-events: none;
+        }
+
+        .form-actions button:hover::before {
+            left: 100%;
+        }
+
+        .form-actions button:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-actions button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideDown 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-left: 4px solid;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-link {
+            color: #3b82f6;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .subcategory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .subcategory-card {
+            background: #f0f9ff;
+            border: 2px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .subcategory-card:hover {
+            border-color: #3b82f6;
+            background: #dbeafe;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .subcategory-card-name {
+            font-weight: 700;
+            color: #1e40af;
+            font-size: 16px;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 18px 28px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(40, 199, 151, 0.4);
+            z-index: 10000;
+            animation: slideInRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-left: 5px solid #1e7e34;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+            border-left-color: #a71d2a;
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            border-left-color: #cc9a00;
+            color: #333;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .notification.hide {
+            animation: slideOutRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal show" style="z-index: 9999; display: flex; background: linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 100%); backdrop-filter: blur(8px);">
+        <div class="modal-content" style="max-width: 520px; animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); margin: auto; position: relative; overflow: visible; background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%); border: 3px solid #3b82f6; box-shadow: 0 25px 60px rgba(59, 130, 246, 0.3), 0 0 60px rgba(59, 130, 246, 0.15);">
+            <!-- Decorative Background Elements with Animation -->
+            <div style="position: absolute; top: -100px; right: -100px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%); border-radius: 50%; pointer-events: none; animation: float 6s ease-in-out infinite;"></div>
+            <div style="position: absolute; bottom: -120px; left: -120px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%); border-radius: 50%; pointer-events: none; animation: float 8s ease-in-out infinite 1s;"></div>
+            
+            <!-- Header with Enhanced Styling -->
+            <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; font-size: 32px; padding: 40px 30px; text-align: center; font-weight: 800; position: relative; z-index: 1; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35); border-bottom: 3px solid #3b82f6; border-radius: 16px 16px 0 0; margin: -32px -32px 30px -32px;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 14px; animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                    <span style="font-size: 36px; animation: bounce 2s ease-in-out infinite; display: inline-block;">🔐</span>
+                    <span style="letter-spacing: 1px;">Admin Login</span>
+                </div>
+                <p style="font-size: 13px; margin-top: 12px; opacity: 0.95; letter-spacing: 0.5px; font-weight: 500;">Drew & Flor Stock Management</p>
+            </div>
+            
+            <!-- Main Content -->
+            <div style="padding: 50px 40px; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #f8fafb 100%); position: relative; z-index: 1;">
+                <!-- Welcome Message -->
+                <p style="margin-bottom: 12px; font-size: 20px; color: #1f2937; font-weight: 800; line-height: 1.6; animation: fadeIn 0.6s ease 0.2s both; letter-spacing: 0.3px;">Welcome Back! 👋</p>
+                <p style="margin-bottom: 40px; font-size: 14px; color: #6b7280; line-height: 1.6; animation: fadeIn 0.6s ease 0.3s both;">Please enter your credentials to access the admin panel</p>
+                
+                <!-- Username Field with Enhanced Styling -->
+                <div style="margin-bottom: 28px; text-align: left; animation: slideDown 0.5s ease 0.35s both;">
+                    <label style="display: block; font-weight: 700; margin-bottom: 12px; color: #1f2937; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;">👤 Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username" style="width: 100%; padding: 16px 18px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); background: #f9fafb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-weight: 500;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 4px rgba(59, 130, 246, 0.2), 0 2px 8px rgba(0,0,0,0.04)'; this.style.background='rgba(59, 130, 246, 0.02)'; this.style.transform='scale(1.02)';" onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.background='#f9fafb'; this.style.transform='scale(1)';">
+                </div>
+                
+                <!-- Password Field with Enhanced Styling -->
+                <div style="margin-bottom: 36px; text-align: left; animation: slideDown 0.5s ease 0.42s both;">
+                    <label style="display: block; font-weight: 700; margin-bottom: 12px; color: #1f2937; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;">🔑 Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" style="width: 100%; padding: 16px 18px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); background: #f9fafb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-weight: 500;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 4px rgba(59, 130, 246, 0.2), 0 2px 8px rgba(0,0,0,0.04)'; this.style.background='rgba(59, 130, 246, 0.02)'; this.style.transform='scale(1.02)';" onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.background='#f9fafb'; this.style.transform='scale(1)';">
+                </div>
+                
+                <!-- Error Message with Enhanced Styling -->
+                <div id="loginError" style="display: none; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #7f1d1d; padding: 16px 18px; border-radius: 12px; margin-bottom: 28px; border: 2px solid #fca5a5; font-weight: 600; font-size: 14px; animation: slideUp 0.3s ease; box-shadow: 0 6px 16px rgba(220, 53, 69, 0.2); border-left: 5px solid #dc2626; letter-spacing: 0.3px;"></div>
+                
+                <!-- Login Button with Enhanced Effects -->
+                <button onclick="handleLogin()" style="width: 100%; padding: 18px 24px; font-size: 16px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 800; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35); position: relative; overflow: hidden; letter-spacing: 0.8px; animation: slideUp 0.5s ease 0.5s both; text-transform: uppercase; font-size: 15px;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 14px 35px rgba(59, 130, 246, 0.5)'; this.style.background='linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 24px rgba(59, 130, 246, 0.35)'; this.style.background='linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)';">
+                    <span style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <span style="font-size: 18px; animation: spin 3s linear infinite;">🔓</span>
+                        <span>Unlock Admin Panel</span>
+                    </span>
+                </button>
+                
+                <!-- Footer Info with Enhanced Styling -->
+                <div style="margin-top: 32px; padding-top: 28px; border-top: 2px solid #e5e7eb; animation: fadeIn 0.6s ease 0.6s both;">
+                    <p style="margin-bottom: 8px; font-size: 13px; color: #6b7280; font-weight: 600; letter-spacing: 0.3px;">🔒 Secure Admin Access</p>
+                    <p style="font-size: 12px; color: #9ca3af; margin: 0; line-height: 1.5;">Your credentials are encrypted and secure</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced Animations -->
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-20px) translateX(10px); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <header>
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0;">
+                <div style="text-align: center; flex: 1;">
+                    <h1 style="color: white; font-size: 36px; margin: 0; letter-spacing: 1px; font-weight: 700;">📦 Admin Panel</h1>
+                    <p style="font-size: 16px; font-weight: 500; margin: 10px 0 0 0; color: #e0e0e0; letter-spacing: 0.5px;">Drew & Flor Stock Management</p>
+                    <div style="width: 80px; height: 3px; background: linear-gradient(90deg, #3b82f6, #1e40af); margin: 15px auto; border-radius: 2px;"></div>
+                    <!-- Navigation Bar -->
+                    <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+                        <button id="mainProductsBtn" class="btn" style="padding: 10px 24px; background: rgba(255, 255, 255, 0.25); color: white; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); letter-spacing: 0.5px;" onclick="goToMainProducts()" onmouseover="this.style.background='rgba(255, 255, 255, 0.35)'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.3)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.25)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.2)';">🏠 Main Products</button>
+                        <button id="toolsNavBtn" class="btn" style="padding: 10px 24px; background: rgba(255, 255, 255, 0.25); color: white; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); letter-spacing: 0.5px;" onclick="goToTools()" onmouseover="this.style.background='rgba(255, 255, 255, 0.35)'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.3)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.25)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.2)';">🔧 Tools</button>
+                        <button id="backBtn" class="btn btn-secondary" onclick="goBack()" style="display: none; padding: 10px 24px; background: rgba(255, 255, 255, 0.2); color: white; border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; font-size: 14px; letter-spacing: 0.5px;" onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.3)'; this.style.borderColor='rgba(255, 255, 255, 0.7)'; this.style.transform='translateY(-3px)';" onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'; this.style.borderColor='rgba(255, 255, 255, 0.5)'; this.style.transform='translateY(0)';">← Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div style="text-align: center; padding: 15px 0; border-bottom: 2px solid #3b82f6;">
+                    <h3 style="margin: 0; color: #1e40af; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">Categories</h3>
+                </div>
+                <div id="categoryList" class="category-list"></div>
+            </aside>
+
+            <!-- Main Panel -->
+            <main class="main-panel">
+                <div id="messageContainer"></div>
+                <div id="breadcrumb" class="breadcrumb"></div>
+                
+                <div id="viewContainer"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Add Product</div>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="productPrice" placeholder="e.g., $99 or Contact for quote">
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" id="productStock" value="0" required style="flex: 1;">
+                        <div id="productStockStatusIndicator" style="width: 80px; padding: 8px; border-radius: 4px; text-align: center; font-weight: 600; color: white; font-size: 12px;" onclick="event.stopPropagation()"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDesc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <div class="image-preview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category/Subcategory Image Modal -->
+    <div id="itemImageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="itemImageModalTitle">Upload Category Image</div>
+            <form id="itemImageForm">
+                <div class="form-group">
+                    <label>Select Image</label>
+                    <input type="file" id="itemImageInput" accept="image/*" required>
+                    <div class="image-preview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Upload Image</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteItemImage()">🗑️ Delete Image</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeImageModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">Add New Category</div>
+            <form id="addCategoryForm" style="padding: 20px;">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="categoryNameInput" placeholder="e.g., Tools, Equipment" required style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Number of Subcategories</label>
+                    <input type="number" id="subcategoryCountInput" value="1" min="1" required style="width: 100%;">
+                </div>
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <p style="color: #666; font-size: 14px; margin: 0;">Subcategories and products will be created after you click 'Create Category'.</p>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Category</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAddCategoryModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Product Name Modal -->
+    <div id="editNameModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; animation: slideUp 0.3s ease;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; font-size: 20px; padding: 25px 20px;">✏️ Edit Product Name</div>
+            <div style="padding: 30px 20px; text-align: center; background: #fff;">
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333; font-size: 15px;">Current Name</label>
+                    <p style="background: #f5f5f5; padding: 12px 15px; border-radius: 8px; margin: 0; color: #666; font-size: 14px;" id="currentProductName"></p>
+                </div>
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333; font-size: 15px;">New Name</label>
+                    <input type="text" id="newProductName" placeholder="Enter new product name" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: border-color 0.3s ease;" onfocus="this.style.borderColor='#3b82f6';" onblur="this.style.borderColor='#e0e0e0';">
+                </div>
+                <div id="editNameError" style="display: none; background: #f8d7da; color: #721c24; padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; border: 2px solid #f5c6cb; font-weight: 600; font-size: 14px;"></div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" onclick="confirmEditName()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(59, 130, 246, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">✓ Save Name</button>
+                    <button class="btn btn-secondary" onclick="closeEditNameModal()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: #e9ecef; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#dee2e6'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#e9ecef'; this.style.transform='translateY(0)';">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Subcategory Product Name Modal -->
+    <div id="editSubProductNameModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; animation: slideUp 0.3s ease;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; font-size: 20px; padding: 25px 20px;">✏️ Edit Product Name</div>
+            <div style="padding: 30px 20px; text-align: center; background: #fff;">
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333; font-size: 15px;">Current Name</label>
+                    <p style="background: #f5f5f5; padding: 12px 15px; border-radius: 8px; margin: 0; color: #666; font-size: 14px;" id="currentSubProductName"></p>
+                </div>
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333; font-size: 15px;">New Name</label>
+                    <input type="text" id="newSubProductName" placeholder="Enter new product name" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: border-color 0.3s ease;" onfocus="this.style.borderColor='#17a2b8';" onblur="this.style.borderColor='#e0e0e0';">
+                </div>
+                <div id="editSubNameError" style="display: none; background: #f8d7da; color: #721c24; padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; border: 2px solid #f5c6cb; font-weight: 600; font-size: 14px;"></div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" onclick="confirmEditSubProductName()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(23, 162, 184, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">✓ Save Name</button>
+                    <button class="btn btn-secondary" onclick="closeEditSubProductNameModal()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: #e9ecef; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#dee2e6'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#e9ecef'; this.style.transform='translateY(0)';">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Subcategory Name Modal -->
+    <div id="editSubcategoryNameModal" class="modal">
+        <div class="modal-content" style="max-width: 450px; animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%); border: 2px solid #3b82f6;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; font-size: 24px; padding: 30px 25px; text-align: center; font-weight: 800; margin: -32px -32px 25px -32px; border-radius: 16px 16px 0 0;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; animation: slideDown 0.6s ease;">
+                    <span style="font-size: 28px;">✏️</span>
+                    <span>Edit Subcategory Name</span>
+                </div>
+            </div>
+            <div style="padding: 30px;">
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 700; margin-bottom: 12px; color: #1f2937; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;">📝 Current Name</label>
+                    <p style="background: #f9fafb; padding: 14px 16px; border-radius: 10px; margin: 0; color: #666; font-size: 15px; border: 2px solid #e5e7eb;" id="currentSubcategoryName"></p>
+                </div>
+                <div style="text-align: left; margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 700; margin-bottom: 12px; color: #1f2937; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;">📝 New Name</label>
+                    <input type="text" id="newSubcategoryName" placeholder="Enter new subcategory name" style="width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); background: #f9fafb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-weight: 500;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 4px rgba(59, 130, 246, 0.2)'; this.style.background='rgba(59, 130, 246, 0.02)'; this.style.transform='scale(1.02)';" onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.background='#f9fafb'; this.style.transform='scale(1)';">
+                </div>
+                <div id="editSubcategoryNameError" style="display: none; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #7f1d1d; padding: 16px 18px; border-radius: 10px; margin-bottom: 20px; border: 2px solid #fca5a5; font-weight: 600; font-size: 14px; animation: slideUp 0.3s ease; box-shadow: 0 6px 16px rgba(220, 53, 69, 0.2); border-left: 5px solid #dc2626; letter-spacing: 0.3px;"></div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" onclick="confirmEditSubcategoryName()" style="flex: 1; padding: 14px 20px; font-size: 15px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3); letter-spacing: 0.5px;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 28px rgba(59, 130, 246, 0.5)'; this.style.background='linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(59, 130, 246, 0.3)'; this.style.background='linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)';">✓ Save Name</button>
+                    <button class="btn btn-secondary" onclick="closeEditSubcategoryNameModal()" style="flex: 1; padding: 14px 20px; font-size: 15px; background: #e5e7eb; color: #1f2937; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s ease;" onmouseover="this.style.background='#d1d5db';" onmouseout="this.style.background='#e5e7eb';">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Category Modal -->
+    <div id="deleteCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Delete Category</div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 20px; font-size: 16px; color: #333;">Select a category to delete:</p>
+                <div id="categoryDeleteList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                </div>
+                <div style="display: none;" id="deleteConfirmSection">
+                    <p style="margin-bottom: 15px; color: #dc3545; font-weight: 600;" id="deleteConfirmText"></p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="confirmDeleteCategory()" style="flex: 1;">✓ Confirm Delete</button>
+                        <button class="btn btn-secondary" onclick="cancelDeleteCategory()" style="flex: 1;">Cancel</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;" id="deleteInitialActions">
+                    <button type="button" class="btn btn-danger" onclick="proceedToDelete()" style="flex: 1;">Delete Selected</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteCategoryModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Subcategory Modal -->
+    <!-- Add Subcategory Modal -->
+    <div id="addSubcategoryModal" class="modal">
+        <div class="modal-content" style="max-width: 450px; animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%); border: 2px solid #ff9800;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; font-size: 24px; padding: 30px 25px; text-align: center; font-weight: 800; margin: -32px -32px 25px -32px; border-radius: 16px 16px 0 0;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; animation: slideDown 0.6s ease;">
+                    <span style="font-size: 28px;">📁</span>
+                    <span>Add Subcategory</span>
+                </div>
+            </div>
+            <form id="addSubcategoryForm" style="padding: 30px;">
+                <div class="form-group" style="margin-bottom: 25px; animation: slideDown 0.5s ease 0.2s both;">
+                    <label style="display: block; font-weight: 700; margin-bottom: 12px; color: #1f2937; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;">📝 Subcategory Name</label>
+                    <input type="text" id="subcategoryNameInput" placeholder="Enter subcategory name" style="width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 15px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); background: #f9fafb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-weight: 500;" onfocus="this.style.borderColor='#ff9800'; this.style.boxShadow='0 0 0 4px rgba(255, 152, 0, 0.2)'; this.style.background='rgba(255, 152, 0, 0.02)'; this.style.transform='scale(1.02)';" onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.background='#f9fafb'; this.style.transform='scale(1)';">
+                </div>
+                <div style="display: flex; gap: 12px; animation: slideUp 0.5s ease 0.3s both;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 14px 20px; font-size: 15px; background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 6px 20px rgba(255, 152, 0, 0.3); letter-spacing: 0.5px;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 28px rgba(255, 152, 0, 0.5)'; this.style.background='linear-gradient(135deg, #f57c00 0%, #e65100 100%)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(255, 152, 0, 0.3)'; this.style.background='linear-gradient(135deg, #ff9800 0%, #f57c00 100%)';">✓ Create Subcategory</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1; padding: 14px 20px; font-size: 15px; background: #e5e7eb; color: #1f2937; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s ease;" onclick="closeAddSubcategoryModal()" onmouseover="this.style.background='#d1d5db';" onmouseout="this.style.background='#e5e7eb';">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deleteSubcategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white;">🗑️ Delete Subcategory</div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 20px; font-size: 16px; color: #333;">Select a subcategory to delete:</p>
+                <div id="subcategoryDeleteList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                </div>
+                <div style="display: none;" id="deleteSubcategoryConfirmSection">
+                    <p style="margin-bottom: 15px; color: #dc3545; font-weight: 600;" id="deleteSubcategoryConfirmText"></p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="confirmDeleteSubcategory()" style="flex: 1; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">✓ Confirm Delete</button>
+                        <button class="btn btn-secondary" onclick="cancelDeleteSubcategory()" style="flex: 1;">Cancel</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;" id="deleteSubcategoryInitialActions">
+                    <button type="button" class="btn btn-danger" onclick="proceedToDeleteSubcategory()" style="flex: 1;">Delete Selected</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteSubcategoryModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Product in Subcategory Modal -->
+    <div id="deleteProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">🗑️ Delete Product</div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 20px; font-size: 16px; color: #333;">Select a product to delete:</p>
+                <div id="productDeleteList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                </div>
+                <div style="display: none;" id="deleteProductConfirmSection">
+                    <p style="margin-bottom: 15px; color: #dc3545; font-weight: 600;" id="deleteProductConfirmText"></p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="confirmDeleteProduct()" style="flex: 1; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">✓ Confirm Delete</button>
+                        <button class="btn btn-secondary" onclick="cancelDeleteProduct()" style="flex: 1;">Cancel</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;" id="deleteProductInitialActions">
+                    <button type="button" class="btn btn-danger" onclick="proceedToDeleteProduct()" style="flex: 1;">Delete Selected</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteProductModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Image Confirmation Modal -->
+    <div id="deleteImageConfirmModal" class="modal">
+        <div class="modal-content" style="max-width: 450px; animation: slideUp 0.3s ease;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; font-size: 20px; padding: 25px 20px;">⚠️ Delete Image</div>
+            <div style="padding: 30px 20px; text-align: center; background: #fff;">
+                <div style="width: 150px; height: 150px; margin: 0 auto 20px; background: #f0f0f0; border-radius: 12px; overflow: hidden; border: 2px solid #dc3545; display: flex; align-items: center; justify-content: center;" id="deleteImagePreview">
+                    <img id="deleteImagePreviewImg" src="" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <p style="margin-bottom: 10px; font-size: 18px; font-weight: 600; color: #333;">Delete this image?</p>
+                <p style="margin-bottom: 25px; font-size: 16px; color: #666;" id="deleteImageConfirmMessage"></p>
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #dc3545;">
+                    <p style="margin: 0; font-size: 14px; color: #666;">⚠️ This action cannot be undone.</p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-danger" onclick="confirmDeleteImageAction()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(220, 53, 69, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">🗑️ Yes, Delete</button>
+                    <button class="btn btn-secondary" onclick="cancelDeleteImageAction()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: #e9ecef; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#dee2e6'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#e9ecef'; this.style.transform='translateY(0)';">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Delete Confirmation Modal -->
+    <div id="finalDeleteConfirmModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; animation: slideUp 0.3s ease;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; font-size: 20px; padding: 25px 20px; text-align: center;">🗑️ Confirm Delete</div>
+            <div style="padding: 30px 20px; text-align: center; background: #fff;">
+                <p style="margin-bottom: 15px; font-size: 18px; font-weight: 600; color: #333;">Are you absolutely sure?</p>
+                <p style="margin-bottom: 25px; font-size: 15px; color: #666;">This image will be permanently deleted and cannot be recovered.</p>
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 2px solid #ffc107;">
+                    <p style="margin: 0; font-size: 14px; color: #856404;">⚠️ <strong>Last Chance:</strong> Click confirm to proceed</p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-danger" onclick="executeDeleteImage()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(220, 53, 69, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">✓ Confirm</button>
+                    <button class="btn btn-secondary" onclick="closeFinalDeleteConfirm()" style="flex: 1; padding: 14px 20px; font-size: 16px; background: #e9ecef; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#dee2e6'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#e9ecef'; this.style.transform='translateY(0)';">✗ Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Product Modal for Subcategories -->
+    <div id="deleteSubProductModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; font-size: 20px; font-weight: 700;">🗑️ Delete Product</div>
+            <div style="padding: 30px; background: #fff;">
+                <p style="margin-bottom: 20px; font-size: 16px; color: #333;">Select a product to delete:</p>
+                <div id="deleteProductList" style="max-height: 400px; overflow-y: auto; margin-bottom: 25px;">
+                    <!-- Products will be populated here -->
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="closeDeleteSubProductModal()" style="flex: 1; padding: 14px 20px; font-size: 15px; background: #e9ecef; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#dee2e6'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='#e9ecef'; this.style.transform='translateY(0)';">✗ Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tool Modal -->
+    <div id="addToolModal" class="modal">
+        <div class="modal-content" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #fbbf24;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border-radius: 12px 12px 0 0; margin: -32px -32px 24px -32px; padding: 24px 32px; font-size: 20px;">➕ Add Tool</div>
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label style="font-weight: 600; color: #d97706;">Tool Name *</label>
+                    <input type="text" id="toolName" placeholder="e.g., Power Drill" style="width: 100%; padding: 12px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 14px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 600; color: #d97706;">Price *</label>
+                    <input type="text" id="toolPrice" placeholder="e.g., 49.99" style="width: 100%; padding: 12px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 14px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 600; color: #d97706;">SKU *</label>
+                    <input type="text" id="toolSKU" placeholder="e.g., TOOL-001" style="width: 100%; padding: 12px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 14px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 600; color: #d97706;">Description</label>
+                    <textarea id="toolDesc" placeholder="Enter tool description..." style="width: 100%; padding: 12px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 14px; min-height: 80px; resize: vertical;"></textarea>
+                </div>
+                <div id="addToolError" style="display: none; color: #dc3545; margin-bottom: 15px; font-weight: 600;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.3s ease;" onclick="confirmAddTool()" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(245, 158, 11, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">➕ Add Tool</button>
+                    <button class="btn btn-secondary" style="flex: 1; background: #e5e7eb; color: #374151; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.3s ease;" onclick="closeAddToolModal()" onmouseover="this.style.background='#d1d5db';" onmouseout="this.style.background='#e5e7eb';">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Tool Modal -->
+    <div id="deleteToolModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;">🗑️ Delete Tool</div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 20px; font-size: 16px; color: #333;">Select a tool to delete:</p>
+                <div id="toolDeleteList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                </div>
+                <div style="display: none;" id="deleteToolConfirmSection">
+                    <p style="margin-bottom: 15px; color: #dc3545; font-weight: 600;" id="deleteToolConfirmText"></p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;" onclick="confirmDeleteToolAction()">✓ Delete</button>
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="cancelDeleteTool()">Cancel</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;" id="deleteToolInitialActions">
+                    <button type="button" class="btn btn-danger" onclick="proceedToDeleteTool()" style="flex: 1;">Delete Tool</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteToolModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Tool Modal -->
+    <div id="editToolModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">✏️ Edit Tool</div>
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label>Tool Name</label>
+                    <input type="text" id="editToolName" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="editToolPrice" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" id="editToolStock" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" min="0">
+                        <div id="toolStockStatusIndicator" style="width: 80px; padding: 8px; border-radius: 4px; text-align: center; font-weight: 600; color: white; font-size: 12px;" onclick="event.stopPropagation()"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editToolDesc" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px; resize: vertical;"></textarea>
+                </div>
+                <div id="editToolError" style="display: none; color: #dc3545; margin-bottom: 15px; font-weight: 600;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;" onclick="confirmEditTool()">✓ Save</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="closeEditToolModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Main Product Modal -->
+    <div id="editMainProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white;">✏️ Edit Product</div>
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="editMainProductName" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="editMainProductPrice" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" id="editMainProductStock" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" min="0">
+                        <div id="stockStatusIndicator" style="width: 80px; padding: 8px; border-radius: 4px; text-align: center; font-weight: 600; color: white; font-size: 12px;" onclick="event.stopPropagation()"></div>
+                    </div>
+                </div>
+                <div id="editMainProductError" style="display: none; color: #dc3545; margin-bottom: 15px; font-weight: 600;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white;" onclick="confirmEditMainProduct()">✓ Save</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="closeEditMainProductModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+
+    <script>
+        // Database
+        let db;
+        const dbName = 'ShopProductDB';
+        const storeName = 'productData';
+        let products = {};
+        let currentView = 'categories'; // categories, category, subcategory, products, tools
+        let currentCategory = null;
+        let currentSubcategory = null;
+        let editingProductId = null;
+        let selectMode = false;
+        let selectedProducts = new Set();
+        let editingItemType = null; // 'category' or 'subcategory'
+        let editingItemName = null;
+        let toolsData = []; // Separate storage for tools
+        let editingToolId = null; // For tracking which tool is being edited
+        let editingMainProductIndex = null; // For tracking which main product is being edited
+
+        // Initialize IndexedDB
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 2);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    console.log('✅ Admin IndexedDB initialized');
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    const newDb = event.target.result;
+                    if (!newDb.objectStoreNames.contains(storeName)) {
+                        newDb.createObjectStore(storeName, { keyPath: 'id' });
+                    }
+                };
+            });
+        }
+
+        // Load products from IndexedDB
+        function loadProducts() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.get('shopProducts');
+
+                request.onsuccess = () => {
+                    if (request.result) {
+                        products = request.result.data;
+                        console.log('✅ Loaded products from IndexedDB:', {
+                            main: (products.main || []).length,
+                            categories: Object.keys(products).filter(k => k !== 'main').length
+                        });
+                        console.log('📊 Full loaded data:', JSON.parse(JSON.stringify(products)));
+                        resolve(products);
+                    } else {
+                        console.log('ℹ️ No products in database yet');
+                        resolve({});
+                    }
+                };
+
+                request.onerror = () => {
+                    console.error('❌ Error loading from IndexedDB:', request.error);
+                    reject(request.error);
+                };
+            });
+        }
+
+        // Save products to IndexedDB
+        function saveProducts() {
+            return new Promise((resolve, reject) => {
+                // Save to IndexedDB
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+
+                const productsToSave = { ...products };
+
+                console.log('💾 Saving products to IndexedDB:', {
+                    main: (productsToSave.main || []).map(p => ({name: p.name, hasImage: !!p.image})),
+                    categories: Object.keys(productsToSave).filter(k => k !== 'main').length,
+                    totalProducts: Object.values(productsToSave).reduce((sum, cat) => sum + (Array.isArray(cat) ? cat.length : 0), 0)
+                });
+
+                store.put({
+                    id: 'shopProducts',
+                    data: productsToSave,
+                    timestamp: Date.now()
+                });
+
+                transaction.oncomplete = () => {
+                    console.log('✅ Products saved to IndexedDB successfully');
+                    
+                    // Also save to Firebase for cross-device sync
+                    saveProductsToFirebase(productsToSave).then(() => {
+                        console.log('✅ Products synced to Firebase - All devices will update');
+                        resolve();
+                    }).catch((error) => {
+                        console.warn('⚠️ Firebase sync failed (IndexedDB saved locally):', error);
+                        // Still resolve since IndexedDB save succeeded
+                        resolve();
+                    });
+                };
+
+                transaction.onerror = () => {
+                    console.error('❌ Error saving to IndexedDB:', transaction.error);
+                    reject(transaction.error);
+                };
+            });
+        }
+
+
+        // Get next ID
+        function getNextId(category) {
+            if (!products[category]) return 1;
+            const ids = products[category].map(p => p.id || 0);
+            return Math.max(...ids, 0) + 1;
+        }
+
+        // Render categories
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            container.innerHTML = '';
+
+            // Main Products View - Show categories
+            const mainProductsSection = document.createElement('div');
+            mainProductsSection.style.marginBottom = '20px';
+                
+                const mainProductsTitle = document.createElement('div');
+                mainProductsTitle.style.cssText = 'font-weight: 800; color: #1e40af; font-size: 12px; padding: 12px 0; text-transform: uppercase; letter-spacing: 1.2px; border-bottom: 3px solid #3b82f6; background: linear-gradient(90deg, #eff6ff 0%, transparent 100%); padding-left: 12px; margin-left: -12px; padding-right: 12px; margin-right: -12px;';
+                mainProductsTitle.textContent = '📦 Main Products';
+                mainProductsSection.appendChild(mainProductsTitle);
+
+                // 1) Start with all homepage main products as categories
+                const mainProducts = products.main || [];
+                const mainCategories = mainProducts
+                    .filter(p => p && p.type === 'category' && p.name)
+                    .map(p => p.name);
+
+                // 2) Include any additional categories that already have subcategories
+                const extraCategories = Object.keys(products).filter(key =>
+                    key !== 'main' &&
+                    !mainCategories.includes(key) &&
+                    Array.isArray(products[key]) &&
+                    products[key].some(p => p.type === 'subcategory')
+                );
+
+                const allCategories = [...mainCategories, ...extraCategories];
+
+                allCategories.forEach(category => {
+                    const btn = document.createElement('button');
+                    btn.className = 'category-btn';
+                    if (currentCategory === category) {
+                        btn.classList.add('active');
+                        btn.style.cssText = 'background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4); transform: translateX(-4px) scale(1.02); border-left: 4px solid #fff; font-weight: 700; letter-spacing: 0.5px;';
+                    } else {
+                        btn.style.cssText = 'transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden;';
+                        btn.onmouseover = function() { this.style.cssText = 'background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3); transform: translateX(-4px) scale(1.02); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); font-weight: 600;'; };
+                        btn.onmouseout = function() { this.style.cssText = 'background: none; box-shadow: none; transform: translateX(0); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);'; };
+                    }
+                    btn.textContent = '📂 ' + category;
+                    btn.onclick = () => selectCategory(category);
+                    mainProductsSection.appendChild(btn);
+                });
+
+                container.appendChild(mainProductsSection);
+
+            // Tools Section
+            const toolsSection = document.createElement('div');
+            toolsSection.style.marginBottom = '20px';
+            
+            const toolsTitle = document.createElement('div');
+            toolsTitle.style.cssText = 'font-weight: 800; color: #d97706; font-size: 12px; padding: 12px 0; text-transform: uppercase; letter-spacing: 1.2px; border-bottom: 3px solid #f59e0b; background: linear-gradient(90deg, #fffbeb 0%, transparent 100%); padding-left: 12px; margin-left: -12px; padding-right: 12px; margin-right: -12px;';
+            toolsTitle.textContent = '🔧 Tools';
+            toolsSection.appendChild(toolsTitle);
+            
+            const toolsBtn = document.createElement('button');
+            toolsBtn.className = 'category-btn';
+            if (currentView === 'tools') {
+                toolsBtn.classList.add('active');
+                toolsBtn.style.cssText = 'background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4); transform: translateX(-4px) scale(1.02); border-left: 4px solid #fff; font-weight: 700; letter-spacing: 0.5px;';
+            } else {
+                toolsBtn.style.cssText = 'transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden;';
+                toolsBtn.onmouseover = function() { this.style.cssText = 'background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3); transform: translateX(-4px) scale(1.02); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); font-weight: 600;'; };
+                toolsBtn.onmouseout = function() { this.style.cssText = 'background: none; box-shadow: none; transform: translateX(0); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);'; };
+            }
+            toolsBtn.textContent = '🔧 Tools';
+            toolsBtn.onclick = () => goToTools();
+            toolsSection.appendChild(toolsBtn);
+            container.appendChild(toolsSection);
+        }
+
+        // Select category
+        function selectCategory(category) {
+            currentCategory = category;
+            currentSubcategory = null;
+            currentView = 'category';
+            renderCategories();
+            renderCategoryView();
+            updateHeaderButtons();
+        }
+
+        // Render the main view container based on currentView
+        function renderViewContainer() {
+            const container = document.getElementById('viewContainer');
+            const breadcrumb = document.getElementById('breadcrumb');
+
+            if (currentView === 'category') {
+                // Show regular categories
+                renderCategoryView();
+            }
+        }
+
+        // Render category view (shows subcategories)
+        function renderCategoryView() {
+            const container = document.getElementById('viewContainer');
+            const breadcrumb = document.getElementById('breadcrumb');
+
+            breadcrumb.innerHTML = `<a onclick="goToCategories()">Categories</a> > <strong>${currentCategory}</strong>`;
+
+            // Original logic for all categories
+            const categoryProducts = products[currentCategory] || [];
+            const categoryItem = categoryProducts.find(p => p.id === `cat_${currentCategory}`);
+            const subcategories = categoryProducts.filter(p => p.type === 'subcategory');
+
+            let html = `<h2>${currentCategory}</h2>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="openAddSubcategoryModal()">+ Add Subcategory</button>
+                    <button class="btn btn-danger" onclick="openDeleteSubcategoryModal()">🗑️ Delete Subcategory</button>
+                </div>`;
+
+            if (subcategories.length === 0) {
+                html += '<div class="empty-state">No subcategories yet. Add one to get started!</div>';
+            } else {
+                html += '<div class="subcategory-grid">';
+                subcategories.forEach(sub => {
+                    const imageDisplay = sub.image ? `<img src="${sub.image}" alt="${sub.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">` : '<span style="color: #999;">No Image</span>';
+                    html += `<div class="subcategory-card" onclick="selectSubcategory('${sub.name}')">
+                        <div style="height: 100px; background: #f0f0f0; border-radius: 4px; margin-bottom: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;">${imageDisplay}</div>
+                        <div class="subcategory-card-name">${sub.name}</div>
+                        <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 10px 12px; font-size: 12px; font-weight: 700; border-radius: 8px;" onclick="event.stopPropagation(); openImageModal('subcategory', '${sub.name}')">🖼️ Image</button>
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 10px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white;" onclick="event.stopPropagation(); openEditSubcategoryNameModal('${sub.name}')">✏️ Change Name</button>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+            updateBackButton();
+        }
+
+        // Select subcategory
+        function selectSubcategory(subcategory) {
+            currentSubcategory = subcategory;
+            currentView = 'subcategory';
+            renderSubcategoryView();
+        }
+
+        // Render subcategory view with products
+        function renderSubcategoryView() {
+            const container = document.getElementById('viewContainer');
+            const breadcrumb = document.getElementById('breadcrumb');
+
+            breadcrumb.innerHTML = `<a onclick="goToCategories()">Categories</a> > <a onclick="selectCategory('${currentCategory}')">${currentCategory}</a> > <strong>${currentSubcategory}</strong>`;
+            breadcrumb.style.display = 'block';
+
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const subcategoryProducts = products[combinedKey] || [];
+
+            let html = `<h2>${currentSubcategory}</h2>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="openAddProductModal()">➕ Add Product</button>
+                    <button class="btn btn-danger" onclick="openDeleteSubProductModal()">🗑️ Delete Product</button>
+                    <button class="btn btn-secondary" onclick="selectCategory('${currentCategory}')">← Back</button>
+                </div>`;
+
+            if (subcategoryProducts.length === 0) {
+                html += '<div class="empty-state"><h3>No products yet</h3><p>Click "Add Product" to get started!</p></div>';
+            } else {
+                html += '<div class="products-grid">';
+                subcategoryProducts.forEach(product => {
+                    const stockClass = product.stock > 5 ? 'stock-in' : product.stock > 0 ? 'stock-low' : 'stock-out';
+                    const imageDisplay = product.image ? 
+                        `<img src="${product.image}" alt="${product.name}">` : 
+                        '<span style="font-size: 40px;">📦</span>';
+                    
+                    html += `<div class="product-card">
+                        <div class="product-image">${imageDisplay}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">$${product.price || 0}</div>
+                        <div class="product-stock ${stockClass}">📦 Stock: ${product.stock || 0}</div>
+                        <div class="product-actions">
+                            <button class="btn-edit" onclick="editProduct(${product.id})">✏️ Edit</button>
+                            <button class="btn-delete" onclick="deleteProduct(${product.id})">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+            updateBackButton();
+        }
+
+        // Open delete product modal
+        function openDeleteSubProductModal() {
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const subcategoryProducts = products[combinedKey] || [];
+
+            if (subcategoryProducts.length === 0) {
+                alert('No products to delete');
+                return;
+            }
+
+            let listHtml = '';
+            subcategoryProducts.forEach(product => {
+                listHtml += `<div style="background: #f9f9f9; padding: 15px; margin-bottom: 12px; border-radius: 8px; border-left: 4px solid #dc3545; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='#ffe0e0'; this.style.transform='translateX(5px)';" onmouseout="this.style.background='#f9f9f9'; this.style.transform='translateX(0)';" onclick="confirmDeleteProductFromList(${product.id})">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            ${product.image ? `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">` : '<span style="font-size: 24px;">📦</span>'}
+                        </div>
+                        <div style="flex: 1;">
+                            <p style="margin: 0 0 5px 0; font-weight: 700; color: #333; font-size: 14px;">${product.name}</p>
+                            <p style="margin: 0 0 5px 0; font-size: 13px; color: #666;">Price: <strong>$${product.price || 0}</strong></p>
+                            <p style="margin: 0; font-size: 13px; color: #666;">Stock: <strong>${product.stock || 0}</strong></p>
+                        </div>
+                        <button class="btn btn-sm" style="padding: 10px 16px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.3s ease;" onclick="event.stopPropagation(); confirmDeleteProductFromList(${product.id})" onmouseover="this.style.transform='scale(1.08)'; this.style.boxShadow='0 4px 12px rgba(220, 53, 69, 0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">🗑️ Delete</button>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('deleteProductList').innerHTML = listHtml;
+            document.getElementById('deleteSubProductModal').classList.add('show');
+        }
+
+        // Confirm delete product from list
+        function confirmDeleteProductFromList(productId) {
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const product = products[combinedKey].find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            deleteProduct(productId);
+            closeDeleteSubProductModal();
+            showNotification(`✓ Product "${product.name}" deleted!`, 'success');
+        }
+
+        // Close delete product modal
+        function closeDeleteSubProductModal() {
+            document.getElementById('deleteSubProductModal').classList.remove('show');
+        }
+
+        // Delete subcategory with all its products
+        function deleteSubcategoryWithProducts(subcategoryName) {
+            const combinedKey = `${currentCategory}_${subcategoryName}`;
+            
+            // Remove from products
+            delete products[combinedKey];
+            
+            // Also remove the subcategory entry from the category
+            const categoryProducts = products[currentCategory] || [];
+            products[currentCategory] = categoryProducts.filter(p => p.type !== 'subcategory' || p.name !== subcategoryName);
+            
+            saveProducts().then(() => {
+                showMessage(`✅ Subcategory "${subcategoryName}" and all products deleted!`, 'success');
+                selectCategory(currentCategory);
+            });
+        }
+
+        // Toggle select mode
+        function toggleSelectMode() {
+            selectMode = !selectMode;
+            selectedProducts.clear();
+            renderSubcategoryView();
+        }
+
+        // Toggle product selection
+        function toggleProduct(productId) {
+            if (selectedProducts.has(productId)) {
+                selectedProducts.delete(productId);
+            } else {
+                selectedProducts.add(productId);
+            }
+            renderSubcategoryView();
+        }
+
+        // Delete selected products
+        function deleteSelected() {
+            if (selectedProducts.size === 0) return;
+            if (!confirm(`Delete ${selectedProducts.size} product(s)?`)) return;
+
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const subcategoryProducts = products[combinedKey] || [];
+            products[combinedKey] = subcategoryProducts.filter(p => !selectedProducts.has(p.id));
+
+            selectedProducts.clear();
+            saveProducts().then(() => {
+                showMessage(`${selectedProducts.size} product(s) deleted!`, 'success');
+                selectMode = false;
+                renderSubcategoryView();
+            });
+        }
+
+        // Open add product modal
+        function openAddProductModal() {
+            editingProductId = null;
+            document.getElementById('modalTitle').textContent = 'Add Product';
+            document.getElementById('productForm').reset();
+            
+            // Initialize stock status for new product
+            updateProductStockStatus();
+            document.getElementById('productStock').addEventListener('change', updateProductStockStatus);
+            document.getElementById('productStock').addEventListener('input', updateProductStockStatus);
+            
+            document.getElementById('productModal').classList.add('show');
+        }
+
+        // Edit product
+        function editProduct(productId) {
+            editingProductId = productId;
+            // Get product from category
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const product = products[combinedKey].find(p => p.id === productId);
+
+            document.getElementById('modalTitle').textContent = `Edit Product: ${product.name}`;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productPrice').value = product.price || '';
+            document.getElementById('productStock').value = product.stock || 0;
+            document.getElementById('productDesc').value = product.desc || '';
+            
+            // Show current image preview
+            const imagePreview = document.querySelector('#productModal .image-preview');
+            if (product.image && imagePreview) {
+                imagePreview.innerHTML = `<img src="${product.image}" alt="${product.name}" style="max-width: 100%; max-height: 150px; border-radius: 4px;">`;
+            } else if (imagePreview) {
+                imagePreview.innerHTML = '';
+            }
+
+            // Update stock status indicator
+            updateProductStockStatus();
+            document.getElementById('productStock').addEventListener('change', updateProductStockStatus);
+            document.getElementById('productStock').addEventListener('input', updateProductStockStatus);
+
+            document.getElementById('productModal').classList.add('show');
+        }
+
+        // Update product stock status indicator
+        function updateProductStockStatus() {
+            const stock = parseInt(document.getElementById('productStock').value) || 0;
+            const indicator = document.getElementById('productStockStatusIndicator');
+            
+            if (stock === 0) {
+                indicator.style.background = '#dc3545';
+                indicator.style.color = 'white';
+                indicator.textContent = '❌ Out';
+            } else if (stock < 20) {
+                indicator.style.background = '#ffc107';
+                indicator.style.color = '#333';
+                indicator.textContent = '⚠️ Low';
+            } else {
+                indicator.style.background = '#28a745';
+                indicator.style.color = 'white';
+                indicator.textContent = '✓ In Stock';
+            }
+        }
+
+        // Delete product
+        function deleteProduct(productId) {
+            if (!confirm('Delete this product?')) return;
+
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            products[combinedKey] = products[combinedKey].filter(p => p.id !== productId);
+            saveProducts().then(() => {
+                showMessage('Product deleted!', 'success');
+                renderSubcategoryView();
+            });
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('show');
+            editingProductId = null;
+        }
+
+        // Clear all data and reset
+        function clearAllData() {
+            if (!confirm('This will delete ALL product data. Are you sure?')) return;
+            
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            store.clear();
+            
+            transaction.oncomplete = () => {
+                products = {
+                    main: [
+                        { id: 2, name: 'Software', desc: 'Professional software solutions', type: 'category' },
+                        { id: 3, name: 'Services', desc: 'Professional services', type: 'category' },
+                        { id: 4, name: 'Office Supplies', desc: 'Office essentials', type: 'category' },
+                        { id: 5, name: 'Networking', desc: 'Network equipment and solutions', type: 'category' },
+                        { id: 6, name: 'Accessories', desc: 'Premium computer accessories', type: 'category' },
+                        { id: 7, name: 'Printers', desc: 'Printing solutions', type: 'category' },
+                        { id: 8, name: 'Storage', desc: 'Data storage solutions', type: 'category' }
+                    ]
+                };
+                saveProducts().then(() => {
+                    showMessage('All data cleared and reset!', 'success');
+                    goToCategories();
+                });
+            };
+        }
+
+        // Open image upload modal for category/subcategory
+        function openImageModal(type, name) {
+            console.log('🎯 openImageModal called with type:', type, 'name:', name);
+            editingItemType = type;
+            editingItemName = name;
+            let title = '';
+            let currentImage = null;
+            
+            if (editingItemType === 'product') {
+                // Editing a regular product image
+                const combinedKey = `${currentCategory}_${currentSubcategory}`;
+                const items = products[combinedKey] || [];
+                const product = items.find(p => p.id === name);
+                title = `Upload Image for Product: ${product ? product.name : 'Unknown'}`;
+                currentImage = product ? product.image : null;
+            } else if (type === 'main-product') {
+                const mainProducts = products.main || [];
+                const product = mainProducts[name];
+                console.log('🎯 Main product at index', name, ':', product);
+                title = `Upload Image for Main Product: ${product ? product.name : 'Unknown'}`;
+                currentImage = product ? product.image : null;
+            } else if (type === 'main-category') {
+                title = `Upload Image for Main Category: ${name}`;
+            } else if (type === 'category') {
+                title = `Upload Image for Category: ${name}`;
+                const categoryItems = products[name] || [];
+                const categoryItem = categoryItems.find(p => p.id === `cat_${name}`);
+                currentImage = categoryItem ? categoryItem.image : null;
+            } else {
+                title = `Upload Image for Subcategory: ${name}`;
+                const subItems = products[currentCategory] || [];
+                const subItem = subItems.find(p => p.name === name && p.type === 'subcategory');
+                currentImage = subItem ? subItem.image : null;
+            }
+            
+            document.getElementById('itemImageModalTitle').textContent = title;
+            document.getElementById('itemImageForm').reset();
+            
+            // Display current image if it exists
+            const previewDiv = document.querySelector('#itemImageModal .image-preview');
+            if (currentImage) {
+                previewDiv.innerHTML = `<img src="${currentImage}" style="max-width: 100%; max-height: 300px; border-radius: 8px;">`;
+            } else {
+                previewDiv.innerHTML = '';
+            }
+            
+            document.getElementById('itemImageModal').classList.add('show');
+            console.log('✅ Modal opened with title:', title, 'Current image:', currentImage ? 'Yes' : 'No');
+        }
+
+        // Close image modal
+        function closeImageModal() {
+            document.getElementById('itemImageModal').classList.remove('show');
+            editingItemType = null;
+            editingItemName = null;
+        }
+
+        // Delete image from category/subcategory
+        function deleteItemImage() {
+            if (editingItemType === 'product') {
+                // Delete image from product
+                const combinedKey = `${currentCategory}_${currentSubcategory}`;
+                const items = products[combinedKey] || [];
+                const product = items.find(p => p.id === editingItemName);
+                if (product) {
+                    product.image = null;
+                    console.log('✅ Image deleted for product:', product.name);
+                }
+            } else if (editingItemType === 'main-product') {
+                const mainProducts = products.main || [];
+                const product = mainProducts[editingItemName];
+                if (product) {
+                    product.image = null;
+                    // Force reactivity
+                    mainProducts[editingItemName] = {...product};
+                    console.log('✅ Image deleted for main product:', product.name);
+                }
+            } else if (editingItemType === 'main-category') {
+                const categoryItems = products[editingItemName] || [];
+                const categoryItem = categoryItems.find(p => p.id === `cat_${editingItemName}`);
+                if (categoryItem) {
+                    categoryItem.image = null;
+                }
+            } else if (editingItemType === 'category') {
+                const categoryItems = products[editingItemName] || [];
+                const categoryItem = categoryItems.find(p => p.id === `cat_${editingItemName}`);
+                if (categoryItem) {
+                    categoryItem.image = null;
+                }
+            } else if (editingItemType === 'subcategory') {
+                const subItems = products[currentCategory] || [];
+                const subItem = subItems.find(p => p.name === editingItemName && p.type === 'subcategory');
+                if (subItem) {
+                    subItem.image = null;
+                }
+            }
+
+            saveProducts().then(() => {
+                closeImageModal();
+                // Always go back to main categories after deleting image
+                goToCategories();
+            });
+        }
+
+        // Handle form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('productName').value.trim();
+            const price = document.getElementById('productPrice').value.trim();
+            const stock = parseInt(document.getElementById('productStock').value);
+            const desc = document.getElementById('productDesc').value.trim();
+            const imageFile = document.getElementById('productImage').files[0];
+
+            if (!name) {
+                showMessage('Product name is required', 'error');
+                return;
+            }
+
+            if (editingProductId) {
+                // Update existing product
+                let product;
+                const combinedKey = `${currentCategory}_${currentSubcategory}`;
+                product = products[combinedKey].find(p => p.id === editingProductId);
+                product.name = name;
+                product.price = price;
+                product.stock = stock;
+                product.desc = desc;
+
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        product.imageName = imageFile.name;
+                        product.image = e.target.result;
+                        saveProducts().then(() => {
+                            showMessage('Product updated!', 'success');
+                            closeModal();
+                            renderSubcategoryView();
+                        });
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    saveProducts().then(() => {
+                        showMessage('Product updated!', 'success');
+                        closeModal();
+                        renderSubcategoryView();
+                    });
+                }
+            } else {
+                // Add new product
+                const combinedKey = `${currentCategory}_${currentSubcategory}`;
+                if (!products[combinedKey]) {
+                    products[combinedKey] = [];
+                }
+                const targetCategory = combinedKey;
+
+                const newProduct = {
+                    id: getNextId(targetCategory),
+                    name: name,
+                    price: price,
+                    stock: stock,
+                    desc: desc,
+                    type: 'product'
+                };
+
+                products[targetCategory].push(newProduct);
+
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        newProduct.imageName = imageFile.name;
+                        newProduct.image = e.target.result;
+                        saveProductsWithImage(newProduct.id, e.target.result);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    saveProducts().then(() => {
+                        showMessage('Product added!', 'success');
+                        closeModal();
+                        renderSubcategoryView();
+                    });
+                }
+            }
+        });
+
+        // Save products with image
+        function saveProductsWithImage(productId, imageData) {
+            saveProducts().then(() => {
+                // Save image to separate store if needed
+                showMessage('Product added with image!', 'success');
+                closeModal();
+                renderSubcategoryView();
+            });
+        }
+
+        // Show message
+        function showMessage(msg, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message ${type}">${msg}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        // Go to categories
+        // Go back navigation
+        function goBack() {
+            if (currentSubcategory) {
+                // If in subcategory view, go back to category
+                selectCategory(currentCategory);
+            } else if (currentCategory) {
+                // If in category view, go back to categories
+                goToCategories();
+            }
+            updateBackButton();
+        }
+
+        // Update back button visibility
+        function updateBackButton() {
+            const backBtn = document.getElementById('backBtn');
+            if (currentCategory || currentSubcategory) {
+                backBtn.style.display = 'block';
+            } else {
+                backBtn.style.display = 'none';
+            }
+        }
+
+        // Tools Section Functions
+        function goToTools() {
+            currentView = 'tools';
+            currentCategory = null;
+            currentSubcategory = null;
+            renderCategories();
+            renderToolsView();
+            updateHeaderButtons();
+        }
+
+        function renderToolsView() {
+            const container = document.getElementById('viewContainer');
+            const breadcrumb = document.getElementById('breadcrumb');
+            
+            breadcrumb.innerHTML = '<strong>🔧 Tools Management</strong>';
+            breadcrumb.style.display = 'block';
+            
+            loadToolsData();
+            
+            let html = `<h2 style="color: #d97706; border-bottom: 3px solid #f59e0b; padding-bottom: 15px;">🔧 Tools Inventory</h2>
+                <div class="controls" style="position: relative; margin-bottom: 20px; display: flex; gap: 15px; align-items: center;">
+                    <button class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 16px 36px; font-size: 16px; font-weight: 800; border-radius: 12px; border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35); letter-spacing: 0.5px; position: relative; overflow: hidden;" onclick="openAddToolModal()" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 14px 35px rgba(245, 158, 11, 0.5); this.style.letterSpacing='1px';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(245, 158, 11, 0.35)'; this.style.letterSpacing='0.5px';">
+                        <span style="display: inline-block; font-size: 20px; margin-right: 8px;">➕</span>Add New Tool
+                    </button>
+                    <button class="btn btn-danger" style="margin-left: 12px;" onclick="openDeleteToolModal()">🗑️ Delete Tool</button>
+                </div>`;
+            
+            if (toolsData.length === 0) {
+                html += '<div class="empty-state"><h3>No tools yet</h3><p>Click "Add Tool" to get started!</p></div>';
+            } else {
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; padding: 24px 0;">';
+                toolsData.forEach(tool => {
+                    const imageDisplay = tool.image ? 
+                        `<img src="${tool.image}" alt="${tool.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">` : 
+                        '<span style="font-size: 50px;">🔧</span>';
+                    
+                    html += `<div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.15); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-10px) scale(1.02)'; this.style.boxShadow='0 16px 40px rgba(245, 158, 11, 0.3)';" onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 8px 24px rgba(245, 158, 11, 0.15)';">
+                        <div style="height: 180px; background: linear-gradient(135deg, #fef3c7 0%, #fef08a 100%); border-radius: 12px; margin-bottom: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px dashed #fbbf24;">${imageDisplay}</div>
+                        <div style="font-weight: 800; font-size: 17px; color: #92400e; margin-bottom: 8px; letter-spacing: 0.3px;">${tool.name}</div>
+                        <div style="margin-bottom: 12px; height: 3px; width: 40px; background: linear-gradient(90deg, #f59e0b, #d97706); border-radius: 2px;"></div>
+                        <div style="font-size: 12px; color: #78350f; margin-bottom: 6px;">SKU: <strong>${tool.sku || 'N/A'}</strong></div>
+                        <div style="font-size: 15px; color: #d97706; font-weight: 700; margin-bottom: 8px;">$${tool.price || 0}</div>
+                        <div style="font-size: 13px; color: #92400e; margin-bottom: 14px; line-height: 1.4;">${tool.desc || 'No description'}</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 10px 12px; font-size: 12px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2); font-weight: 700;" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(59, 130, 246, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.2)';" onclick="editTool(${tool.id})">✏️ Edit</button>
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 10px 12px; font-size: 12px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); font-weight: 700;" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(16, 185, 129, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.2)';" onclick="openToolImageModal(${tool.id})">🖼️ Image</button>
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 10px 12px; font-size: 12px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); font-weight: 700;" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(239, 68, 68, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(239, 68, 68, 0.2)';" onclick="deleteTool(${tool.id})">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+            updateBackButton();
+        }
+
+        function loadToolsData() {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.get('shopTools');
+            
+            request.onsuccess = () => {
+                if (request.result && request.result.data) {
+                    toolsData = request.result.data;
+                } else {
+                    toolsData = [];
+                }
+            };
+        }
+
+        function saveToolsData() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                
+                store.put({
+                    id: 'shopTools',
+                    data: toolsData,
+                    timestamp: Date.now()
+                });
+                
+                transaction.oncomplete = () => {
+                    console.log('✅ Tools saved to IndexedDB');
+                    
+                    // Also save to Firebase for cross-device sync
+                    saveToolsToFirebase(toolsData).then(() => {
+                        console.log('✅ Tools synced to Firebase - All devices will update');
+                        resolve();
+                    }).catch((error) => {
+                        console.warn('⚠️ Firebase sync failed (IndexedDB saved locally):', error);
+                        resolve();
+                    });
+                };
+                
+                transaction.onerror = () => {
+                    console.error('❌ Error saving tools:', transaction.error);
+                    reject(transaction.error);
+                };
+            });
+        }
+
+        function openAddToolModal() {
+            document.getElementById('toolName').value = '';
+            document.getElementById('toolPrice').value = '';
+            document.getElementById('toolSKU').value = '';
+            document.getElementById('toolDesc').value = '';
+            document.getElementById('addToolError').style.display = 'none';
+            document.getElementById('addToolError').textContent = '';
+            document.getElementById('addToolModal').classList.add('show');
+        }
+
+        function closeAddToolModal() {
+            document.getElementById('addToolModal').classList.remove('show');
+        }
+
+        function confirmAddTool() {
+            const name = document.getElementById('toolName').value.trim();
+            const price = document.getElementById('toolPrice').value.trim();
+            const sku = document.getElementById('toolSKU').value.trim();
+            const desc = document.getElementById('toolDesc').value.trim();
+            const errorDiv = document.getElementById('addToolError');
+            
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+            
+            if (!name) {
+                errorDiv.textContent = '⚠️ Tool name is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!price) {
+                errorDiv.textContent = '⚠️ Price is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!sku) {
+                errorDiv.textContent = '⚠️ SKU is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const newTool = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                sku: sku,
+                desc: desc,
+                stock: 0,
+                image: null
+            };
+            
+            toolsData.push(newTool);
+            saveToolsData().then(() => {
+                showMessage('✅ Tool added successfully!', 'success');
+                closeAddToolModal();
+                renderToolsView();
+            });
+        }
+
+        function editTool(toolId) {
+            const tool = toolsData.find(t => t.id === toolId);
+            if (!tool) return;
+            
+            editingToolId = toolId;
+            document.getElementById('editToolName').value = tool.name;
+            document.getElementById('editToolPrice').value = tool.price;
+            document.getElementById('editToolStock').value = tool.stock || 0;
+            document.getElementById('editToolDesc').value = tool.desc || '';
+            document.getElementById('editToolError').style.display = 'none';
+            
+            updateToolStockStatus();
+            document.getElementById('editToolStock').addEventListener('change', updateToolStockStatus);
+            document.getElementById('editToolStock').addEventListener('input', updateToolStockStatus);
+            
+            document.getElementById('editToolModal').classList.add('show');
+        }
+
+        function closeEditToolModal() {
+            document.getElementById('editToolModal').classList.remove('show');
+            editingToolId = null;
+        }
+
+        function updateToolStockStatus() {
+            const stock = parseInt(document.getElementById('editToolStock').value) || 0;
+            const indicator = document.getElementById('toolStockStatusIndicator');
+            
+            if (stock === 0) {
+                indicator.style.background = '#dc3545';
+                indicator.style.color = 'white';
+                indicator.textContent = '❌ Out';
+            } else if (stock < 20) {
+                indicator.style.background = '#ffc107';
+                indicator.style.color = '#333';
+                indicator.textContent = '⚠️ Low';
+            } else {
+                indicator.style.background = '#28a745';
+                indicator.style.color = 'white';
+                indicator.textContent = '✓ In Stock';
+            }
+        }
+
+        function confirmEditTool() {
+            const tool = toolsData.find(t => t.id === editingToolId);
+            if (!tool) return;
+            
+            const name = document.getElementById('editToolName').value.trim();
+            const price = document.getElementById('editToolPrice').value.trim();
+            const stock = parseInt(document.getElementById('editToolStock').value) || 0;
+            const desc = document.getElementById('editToolDesc').value.trim();
+            const errorDiv = document.getElementById('editToolError');
+            
+            if (!name) {
+                errorDiv.textContent = '⚠️ Tool name is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!price) {
+                errorDiv.textContent = '⚠️ Price is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            tool.name = name;
+            tool.price = price;
+            tool.stock = stock;
+            tool.desc = desc;
+            
+            saveToolsData().then(() => {
+                showMessage('Tool updated!', 'success');
+                closeEditToolModal();
+                renderToolsView();
+            });
+        }
+
+        // Update stock status indicator
+        function updateStockStatus() {
+            const stock = parseInt(document.getElementById('editMainProductStock').value) || 0;
+            const indicator = document.getElementById('stockStatusIndicator');
+            
+            if (stock === 0) {
+                indicator.style.background = '#dc3545';
+                indicator.style.color = 'white';
+                indicator.textContent = '❌ Out';
+                indicator.style.cursor = 'not-allowed';
+            } else if (stock < 20) {
+                indicator.style.background = '#ffc107';
+                indicator.style.color = '#333';
+                indicator.textContent = '⚠️ Low';
+                indicator.style.cursor = 'pointer';
+            } else {
+                indicator.style.background = '#28a745';
+                indicator.style.color = 'white';
+                indicator.textContent = '✓ In Stock';
+                indicator.style.cursor = 'pointer';
+            }
+        }
+
+        function openEditMainProductModal(index) {
+            const mainProducts = products.main || [];
+            const product = mainProducts[index];
+            if (!product) return;
+            
+            editingMainProductIndex = index;
+            document.getElementById('editMainProductName').value = product.name;
+            document.getElementById('editMainProductPrice').value = product.price || '';
+            document.getElementById('editMainProductStock').value = product.stock || 0;
+            document.getElementById('editMainProductError').style.display = 'none';
+            
+            updateStockStatus();
+            document.getElementById('editMainProductStock').addEventListener('change', updateStockStatus);
+            document.getElementById('editMainProductStock').addEventListener('input', updateStockStatus);
+            
+            document.getElementById('editMainProductModal').classList.add('show');
+        }
+
+        function closeEditMainProductModal() {
+            document.getElementById('editMainProductModal').classList.remove('show');
+            editingMainProductIndex = null;
+        }
+
+        function confirmEditMainProduct() {
+            const mainProducts = products.main || [];
+            const product = mainProducts[editingMainProductIndex];
+            if (!product) return;
+            
+            const name = document.getElementById('editMainProductName').value.trim();
+            const price = document.getElementById('editMainProductPrice').value.trim();
+            const stock = parseInt(document.getElementById('editMainProductStock').value) || 0;
+            const errorDiv = document.getElementById('editMainProductError');
+            
+            if (!name) {
+                errorDiv.textContent = '⚠️ Product name is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!price) {
+                errorDiv.textContent = '⚠️ Price is required';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            product.name = name;
+            product.price = price;
+            product.stock = stock;
+            
+            saveProducts().then(() => {
+                showMessage('Product updated!', 'success');
+                closeEditMainProductModal();
+                goToCategories();
+            });
+        }
+
+        function deleteTool(toolId) {
+            const tool = toolsData.find(t => t.id === toolId);
+            if (!tool) return;
+            
+            // Show confirmation dialog
+            const confirmed = confirm(`Delete tool "${tool.name}"?\n\nThis action cannot be undone.`);
+            
+            if (confirmed) {
+                toolsData = toolsData.filter(t => t.id !== toolId);
+                saveToolsData().then(() => {
+                    showMessage('Tool deleted!', 'success');
+                    renderToolsView();
+                });
+            }
+        }
+
+        function openDeleteToolModal() {
+            if (toolsData.length === 0) {
+                showMessage('No tools to delete', 'error');
+                return;
+            }
+            
+            let listHtml = '';
+            toolsData.forEach((tool, index) => {
+                listHtml += `<div style="background: #f9f9f9; padding: 15px; margin-bottom: 12px; border-radius: 8px; border-left: 4px solid #ef4444; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='#ffe0e0'; this.style.transform='translateX(5px)';" onmouseout="this.style.background='#f9f9f9'; this.style.transform='translateX(0)';" onclick="selectToolToDelete(${index}, '${tool.name}', this)">
+                    <div style="font-weight: 600; color: #333; margin-bottom: 5px;">${tool.name}</div>
+                    <div style="font-size: 13px; color: #666;">SKU: ${tool.sku}</div>
+                </div>`;
+            });
+            
+            document.getElementById('toolDeleteList').innerHTML = listHtml;
+            document.getElementById('deleteToolModal').classList.add('show');
+            document.getElementById('deleteToolConfirmSection').style.display = 'none';
+            document.getElementById('deleteToolInitialActions').style.display = 'flex';
+        }
+
+        let selectedToolToDelete = null;
+
+        function selectToolToDelete(index, toolName, element) {
+            document.querySelectorAll('#toolDeleteList > div').forEach(el => {
+                el.classList.remove('selected-category');
+                el.style.borderColor = '#ef4444';
+                el.style.background = '#f9f9f9';
+            });
+            
+            element.classList.add('selected-category');
+            element.style.borderColor = '#ef4444';
+            element.style.background = '#ffe0e0';
+            
+            selectedToolToDelete = { index: index, name: toolName };
+        }
+
+        function proceedToDeleteTool() {
+            if (!selectedToolToDelete) {
+                showMessage('Please select a tool', 'error');
+                return;
+            }
+            
+            document.getElementById('deleteToolConfirmText').textContent = `Are you sure you want to delete "${selectedToolToDelete.name}"? This action cannot be undone.`;
+            document.getElementById('deleteToolConfirmSection').style.display = 'block';
+            document.getElementById('deleteToolInitialActions').style.display = 'none';
+        }
+
+        function confirmDeleteToolAction() {
+            if (!selectedToolToDelete) return;
+            
+            toolsData.splice(selectedToolToDelete.index, 1);
+            saveToolsData().then(() => {
+                showMessage('✅ Tool deleted!', 'success');
+                closeDeleteToolModal();
+                renderToolsView();
+            });
+        }
+
+        function cancelDeleteTool() {
+            document.getElementById('deleteToolConfirmSection').style.display = 'none';
+            document.getElementById('deleteToolInitialActions').style.display = 'flex';
+            selectedToolToDelete = null;
+        }
+
+        function closeDeleteToolModal() {
+            document.getElementById('deleteToolModal').classList.remove('show');
+            selectedToolToDelete = null;
+        }
+
+        function openToolImageModal(toolId) {
+            editingItemType = 'tool';
+            editingItemName = toolId;
+            document.getElementById('itemImageModal').classList.add('show');
+            document.getElementById('itemImageInput').value = '';
+        }
+
+        function goToCategories() {
+            currentView = 'categories';
+            currentCategory = null;
+            currentSubcategory = null;
+            selectMode = false;
+            selectedProducts.clear();
+            renderCategories();
+            const container = document.getElementById('viewContainer');
+            const breadcrumb = document.getElementById('breadcrumb');
+            breadcrumb.innerHTML = '';
+            breadcrumb.style.display = 'none';
+
+            // Debug logging
+            console.log('📦 Current products object:', products);
+            console.log('📦 products.main:', products.main);
+
+            const mainCategories = Object.keys(products).filter(key => 
+                key !== 'main' && Array.isArray(products[key]) && products[key].some(p => p.type === 'subcategory')
+            );
+
+            let html = '<h2 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-size: 32px; font-weight: 700; padding: 20px 0; color: #1e40af; width: 100%;">📊 Categories Management';
+            html += '<div style="display: flex; gap: 12px;">';
+            html += '<button class="btn btn-success" onclick="openAddCategoryModal()" style="padding: 12px 24px; font-size: 14px; letter-spacing: 0.3px; font-weight: 700; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" onmouseover="this.style.transform=\'translateY(-3px) scale(1.05)\'; this.style.boxShadow=\'0 10px 28px rgba(40, 167, 69, 0.4)\';" onmouseout="this.style.transform=\'translateY(0) scale(1)\'; this.style.boxShadow=\'0 4px 15px rgba(40, 167, 69, 0.25)\';">➕ Add Category</button>';
+            html += '<button class="btn btn-danger" onclick="openDeleteCategoryModal()" style="padding: 12px 24px; font-size: 14px; letter-spacing: 0.3px; font-weight: 700; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" onmouseover="this.style.transform=\'translateY(-3px) scale(1.05)\'; this.style.boxShadow=\'0 10px 28px rgba(220, 53, 69, 0.4)\';" onmouseout="this.style.transform=\'translateY(0) scale(1)\'; this.style.boxShadow=\'0 4px 15px rgba(220, 53, 69, 0.25)\';">🗑️ Delete Category</button>';
+            html += '</div></h2>';
+            
+            // Add search bar
+            html += '<div style="margin-bottom: 25px; display: flex; gap: 10px;">';
+            html += '<input type="text" id="categorySearchInput" placeholder="🔍 Search categories..." style="flex: 1; padding: 10px 14px; border: 2px solid #3b82f6; border-radius: 8px; font-size: 14px; font-family: \'Segoe UI\', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s ease;" onfocus="this.style.borderColor=\'#1e40af\'; this.style.boxShadow=\'0 0 0 3px rgba(59, 130, 246, 0.1)\';" onblur="this.style.borderColor=\'#3b82f6\'; this.style.boxShadow=\'none\';" oninput="filterCategories(this.value)">';
+            html += '<button class="btn btn-secondary" onclick="clearCategorySearch()" style="padding: 10px 20px; font-size: 13px; letter-spacing: 0.3px; font-weight: 700; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" onmouseover="this.style.transform=\'translateY(-2px) scale(1.03)\'; this.style.boxShadow=\'0 6px 16px rgba(0, 0, 0, 0.15)\';" onmouseout="this.style.transform=\'translateY(0) scale(1)\'; this.style.boxShadow=\'0 3px 10px rgba(0, 0, 0, 0.12)\';">✕ Clear</button>';
+            html += '</div>';
+            
+            // Add Main Products Section
+            const mainProducts = products.main || [];
+            console.log('🎯 Main products to display:', mainProducts);
+            html += '<div id="categoryProductsContainer" style="margin-bottom: 40px; padding: 30px; background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); border-radius: 16px; border: 2px solid #bfdbfe;"><h3 style="margin: 0 0 24px 0; font-size: 22px; font-weight: 800; color: #1e40af; display: flex; align-items: center; gap: 12px; letter-spacing: 0.5px;">🏠 Homepage Products <span style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);" id="categoryCount">' + mainProducts.filter(p => p.type === 'category').length + '</span></h3>';
+            html += '<div class="subcategory-grid" id="categoryProductsGrid">';
+            
+            mainProducts.forEach((product, index) => {
+                console.log(`Product ${index}:`, product, 'Type:', product.type);
+                if (product.type === 'category') {
+                    const encodedName = encodeURIComponent(product.name || '');
+                    const imageDisplay = product.image ? 
+                        `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">` : 
+                        '<div style="width: 100%; height: 100%; background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 12px; font-weight: 600;">No Image</div>';
+                    
+                    // Card is now purely visual; no click navigation to subcategories
+                    html += `<div class="subcategory-card main-product-card" data-category-name="${encodedName}" style="position: relative; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15); padding: 24px; cursor: default; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); border: 2px solid transparent; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);" onmouseover="this.style.transform='translateY(-10px) scale(1.02)'; this.style.boxShadow='0 16px 40px rgba(59, 130, 246, 0.3)'; this.style.borderColor='#3b82f6';" onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 8px 24px rgba(59, 130, 246, 0.15)'; this.style.borderColor='transparent';">
+                        <div style="height: 200px; background: linear-gradient(135deg, #f0f4ff 0%, #f3e8ff 100%); border-radius: 12px; margin-bottom: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 50px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.05); border: 2px dashed #dbeafe; transition: all 0.3s ease;">${imageDisplay}</div>
+                        <div class="subcategory-card-name" style="font-weight: 800; margin-bottom: 8px; font-size: 18px; color: #1e40af; letter-spacing: 0.3px;">${product.name}</div>
+                        <div style="margin-bottom: 16px; height: 3px; width: 40px; background: linear-gradient(90deg, #3b82f6, #1e40af); border-radius: 2px;"></div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 12px 14px; font-size: 13px; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; letter-spacing: 0.2px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(255, 152, 0, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(255, 152, 0, 0.2)';" onclick="event.stopPropagation(); openEditMainProductModal(${index})">✏️ Edit</button>
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 12px 14px; font-size: 13px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; letter-spacing: 0.2px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(16, 185, 129, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.2)';" onclick="event.stopPropagation(); openImageModal('main-product', ${index})">🖼️ Change</button>
+                            <button class="btn btn-sm" style="flex: 1; min-width: 70px; padding: 12px 14px; font-size: 13px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; letter-spacing: 0.2px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);" onmouseover="this.style.transform='translateY(-3px) scale(1.08)'; this.style.boxShadow='0 8px 20px rgba(239, 68, 68, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(239, 68, 68, 0.2)';" onclick="event.stopPropagation(); openDeleteImageConfirmModal(${index}, decodeURIComponent('${encodedName}'))">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+                }
+            });
+            
+            html += '</div></div>';
+            
+            container.innerHTML = html;
+            updateBackButton();
+        }
+
+        // Open add category modal
+        function openAddCategoryModal() {
+            document.getElementById('categoryNameInput').value = '';
+            document.getElementById('subcategoryCountInput').value = '1';
+            document.getElementById('addCategoryModal').classList.add('show');
+        }
+
+        // Filter categories by search
+        function filterCategories(searchTerm) {
+            const grid = document.getElementById('categoryProductsGrid');
+            const cards = grid ? grid.querySelectorAll('.main-product-card') : [];
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const categoryName = decodeURIComponent(card.getAttribute('data-category-name') || '');
+                if (categoryName.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Update counter
+            const countBadge = document.getElementById('categoryCount');
+            if (countBadge) {
+                countBadge.textContent = visibleCount;
+            }
+        }
+
+        // Clear category search
+        function clearCategorySearch() {
+            const searchInput = document.getElementById('categorySearchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                filterCategories('');
+            }
+        }
+
+        // Navigate to Main Products
+        function goToMainProducts() {
+            goToCategories();
+            updateHeaderButtons();
+        }
+
+        // Update header button styling based on current view
+        function updateHeaderButtons() {
+            const mainProductsBtn = document.getElementById('mainProductsBtn');
+            const toolsNavBtn = document.getElementById('toolsNavBtn');
+            const backBtn = document.getElementById('backBtn');
+            
+            if (currentView === 'tools') {
+                mainProductsBtn.style.background = 'rgba(255, 255, 255, 0.25)';
+                mainProductsBtn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                toolsNavBtn.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+                toolsNavBtn.style.borderColor = '#d97706';
+                backBtn.style.display = 'none';
+            } else if (currentCategory === null || currentCategory === undefined) {
+                mainProductsBtn.style.background = 'rgba(255, 255, 255, 0.25)';
+                mainProductsBtn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                toolsNavBtn.style.background = 'rgba(255, 255, 255, 0.25)';
+                toolsNavBtn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                backBtn.style.display = 'none';
+            } else {
+                mainProductsBtn.style.background = 'linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%)';
+                mainProductsBtn.style.borderColor = '#1e40af';
+                toolsNavBtn.style.background = 'rgba(255, 255, 255, 0.25)';
+                toolsNavBtn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                backBtn.style.display = 'block';
+            }
+        }
+
+        function closeAddCategoryModal() {
+            document.getElementById('addCategoryModal').classList.remove('show');
+        }
+
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : '⚠';
+            notification.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+            
+            container.appendChild(notification);
+            
+            // Auto-remove after 4 seconds
+            setTimeout(() => {
+                notification.classList.add('hide');
+                setTimeout(() => notification.remove(), 400);
+            }, 4000);
+        }
+
+        // Handle add category form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const addCategoryForm = document.getElementById('addCategoryForm');
+            if (addCategoryForm) {
+                addCategoryForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const categoryName = document.getElementById('categoryNameInput').value.trim();
+                    const subcategoryCount = parseInt(document.getElementById('subcategoryCountInput').value);
+
+                    if (!categoryName) {
+                        alert('Please enter a category name');
+                        return;
+                    }
+
+                    if (products[categoryName]) {
+                        alert('This category already exists');
+                        return;
+                    }
+
+                    if (isNaN(subcategoryCount) || subcategoryCount < 1) {
+                        alert('Please enter a valid number of subcategories');
+                        return;
+                    }
+
+                    // Create new category
+                    products[categoryName] = [];
+                    let categoryData = {
+                        id: Object.keys(products).length + 1,
+                        name: categoryName,
+                        desc: `Browse our ${categoryName} collection`,
+                        type: 'category'
+                    };
+                    
+                    // Add to main categories
+                    if (!products.main) products.main = [];
+                    products.main.push(categoryData);
+
+                    // Add empty subcategories
+                    for (let i = 1; i <= subcategoryCount; i++) {
+                        products[categoryName].push({
+                            id: i,
+                            name: `${i}`,
+                            desc: `Subcategory ${i}`,
+                            type: 'subcategory'
+                        });
+                    }
+
+                    saveProducts().then(() => {
+                        showNotification(`✓ Category "${categoryName}" created successfully!`, 'success');
+                        closeAddCategoryModal();
+                        goToCategories();
+                    });
+                });
+            }
+        });
+
+        // Open add subcategory modal
+        function openAddSubcategoryModal() {
+            document.getElementById('subcategoryNameInput').value = '';
+            document.getElementById('addSubcategoryModal').classList.add('show');
+            document.getElementById('subcategoryNameInput').focus();
+        }
+
+        function closeAddSubcategoryModal() {
+            document.getElementById('addSubcategoryModal').classList.remove('show');
+        }
+
+        // Handle add subcategory form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const addSubcategoryForm = document.getElementById('addSubcategoryForm');
+            if (addSubcategoryForm) {
+                addSubcategoryForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const subcategoryName = document.getElementById('subcategoryNameInput').value.trim();
+                    
+                    if (!subcategoryName) {
+                        showNotification('Please enter a subcategory name', 'error');
+                        return;
+                    }
+
+                    if (!products[currentCategory]) {
+                        products[currentCategory] = [];
+                    }
+
+                    products[currentCategory].push({
+                        id: getNextId(currentCategory),
+                        name: subcategoryName,
+                        type: 'subcategory'
+                    });
+
+                    saveProducts().then(() => {
+                        showNotification(`✓ Subcategory "${subcategoryName}" created successfully!`, 'success');
+                        closeAddSubcategoryModal();
+                        renderCategoryView();
+                    });
+                });
+            }
+        }, false);
+
+
+        // Initialize
+        async function init() {
+            // Check if user is logged in
+            if (!isLoggedIn) {
+                console.log('⛔ Login required - init() cancelled');
+                return;
+            }
+
+            // Hide breadcrumb during initialization
+            const breadcrumb = document.getElementById('breadcrumb');
+            if (breadcrumb) {
+                breadcrumb.style.display = 'none';
+            }
+
+            try {
+                await initIndexedDB();
+                const loadedProducts = await loadProducts();
+                
+                // If products were loaded from IndexedDB, use them
+                if (loadedProducts && Object.keys(loadedProducts).length > 0) {
+                    console.log('✅ Products loaded from IndexedDB:', Object.keys(loadedProducts));
+                    products = loadedProducts;
+
+                    // Clean up legacy default categories from storage
+                    const legacyMainNames = ['Software', 'Services', 'Office Supplies', 'Networking', 'Accessories', 'Printers', 'Storage'];
+                    // Remove from main list
+                    if (Array.isArray(products.main)) {
+                        products.main = products.main.filter(p => !legacyMainNames.includes(p.name));
+                    }
+                    // Remove category buckets
+                    legacyMainNames.forEach(name => {
+                        if (products[name]) {
+                            delete products[name];
+                        }
+                    });
+
+
+
+                    // Persist cleanup
+                    await saveProducts();
+                } else {
+                    // Only initialize with default products if IndexedDB is truly empty
+                    console.log('📦 No products in IndexedDB, initializing with empty defaults...');
+                    // Start with no default main products; all categories/products will come from admin setup
+                    products = { main: [] };
+                    // Save these default products to IndexedDB
+                    await saveProducts();
+                    console.log('✅ Default products initialized and saved');
+                }
+                
+                goToCategories();
+                loadToolsData();
+                
+                // Poll for product updates every 2 seconds
+                setInterval(async function() {
+                    const updated = await loadProducts();
+                    if (updated && Object.keys(updated).length > 0) {
+                        products = updated;
+                    }
+                    loadToolsData();
+                }, 2000);
+            } catch (error) {
+                showMessage('Error initializing admin: ' + error.message, 'error');
+                console.error(error);
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close image modal when clicking outside
+        document.getElementById('itemImageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+
+        // Show image preview when user selects an image
+        document.getElementById('productImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.querySelector('#productModal .image-preview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${event.target.result}" alt="Preview" style="max-width: 100%; max-height: 150px; border-radius: 4px;">`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Show preview for category/subcategory image
+        document.getElementById('itemImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.querySelector('#itemImageModal .image-preview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${event.target.result}" alt="Preview" style="max-width: 100%; max-height: 150px; border-radius: 4px;">`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle category/subcategory image upload
+        document.getElementById('itemImageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('📤 Form submitted for image upload');
+            console.log('editingItemType:', editingItemType);
+            console.log('editingItemName:', editingItemName);
+            const imageFile = document.getElementById('itemImageInput').files[0];
+
+            if (!imageFile) {
+                showMessage('Please select an image', 'error');
+                return;
+            }
+
+            console.log('📸 Image file selected:', imageFile.name, imageFile.size, 'bytes');
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                console.log('✅ Image converted to base64, length:', e.target.result.length);
+                if (editingItemType === 'product') {
+                    // Upload image for product
+                    let product;
+                    const combinedKey = `${currentCategory}_${currentSubcategory}`;
+                    const items = products[combinedKey] || [];
+                    product = items.find(p => p.id === editingItemName);
+                    if (product) {
+                        product.image = e.target.result;
+                        product.imageName = imageFile.name;
+                        console.log('✅ Image set for product:', product.name);
+                    }
+                } else if (editingItemType === 'main-product') {
+                    // Find and update main product item
+                    if (!products.main) {
+                        products.main = [];
+                    }
+                    const product = products.main[editingItemName];
+                    if (product) {
+                        // Ensure image property is added to the product object
+                        product.image = e.target.result;
+                        // Force product reactivity by replacing the array element
+                        products.main[editingItemName] = {...product};
+                        console.log('✅ Image set for main product:', product.name, 'Index:', editingItemName);
+                        console.log('📦 Updated product:', products.main[editingItemName]);
+                    } else {
+                        console.error('❌ Product not found at index:', editingItemName);
+                        console.error('📦 Available products:', products.main);
+                    }
+                } else if (editingItemType === 'main-category') {
+                    // Find and update main category item
+                    const categoryItems = products[editingItemName] || [];
+                    let categoryItem = categoryItems.find(p => p.id === `cat_${editingItemName}`);
+                    
+                    if (!categoryItem) {
+                        categoryItem = {
+                            id: `cat_${editingItemName}`,
+                            name: editingItemName,
+                            image: e.target.result,
+                            type: 'main-category'
+                        };
+                        if (!products[editingItemName]) {
+                            products[editingItemName] = [];
+                        }
+                        products[editingItemName].push(categoryItem);
+                    } else {
+                        categoryItem.image = e.target.result;
+                    }
+                } else if (editingItemType === 'category') {
+                    // Find and update category item
+                    const categoryItems = products[editingItemName] || [];
+                    let categoryItem = categoryItems.find(p => p.id === `cat_${editingItemName}`);
+                    
+                    if (!categoryItem) {
+                        categoryItem = {
+                            id: `cat_${editingItemName}`,
+                            name: editingItemName,
+                            image: e.target.result,
+                            type: 'category'
+                        };
+                        if (!products[editingItemName]) {
+                            products[editingItemName] = [];
+                        }
+                        products[editingItemName].push(categoryItem);
+                    } else {
+                        categoryItem.image = e.target.result;
+                    }
+                } else if (editingItemType === 'subcategory') {
+                    // Find and update subcategory item
+                    const subItems = products[currentCategory] || [];
+                    const subItem = subItems.find(p => p.name === editingItemName && p.type === 'subcategory');
+                    if (subItem) {
+                        subItem.image = e.target.result;
+                    }
+                } else if (editingItemType === 'tool') {
+                    // Find and update tool item
+                    const tool = toolsData.find(t => t.id === editingItemName);
+                    if (tool) {
+                        tool.image = e.target.result;
+                        console.log('✅ Image set for tool:', tool.name);
+                    }
+                }
+
+                if (editingItemType === 'tool') {
+                    saveToolsData().then(() => {
+                        console.log('✅ Tools saved successfully');
+                        showMessage('Image uploaded successfully!', 'success');
+                        closeImageModal();
+                        renderToolsView();
+                    }).catch(err => {
+                        console.error('❌ Error saving tools:', err);
+                        showMessage('Error saving image: ' + err.message, 'error');
+                    });
+                } else {
+                    saveProducts().then(() => {
+                        console.log('✅ Products saved successfully');
+                        console.log('📦 Current products.main:', products.main);
+                        showMessage('Image uploaded successfully!', 'success');
+                        closeImageModal();
+                        // Refresh current view
+                        if (currentCategory && !currentSubcategory) {
+                            renderCategoryView();
+                        } else if (currentSubcategory) {
+                            renderSubcategoryView();
+                        } else {
+                            goToCategories();
+                        }
+                    }).catch(err => {
+                        console.error('❌ Error saving products:', err);
+                        showMessage('Error saving image: ' + err.message, 'error');
+                    });
+                }
+            };
+            reader.readAsDataURL(imageFile);
+        });
+
+        // Start
+        let selectedCategoryForDelete = null;
+
+        function openDeleteCategoryModal() {
+            const mainCategories = Object.keys(products).filter(key => 
+                key !== 'main' && Array.isArray(products[key]) && products[key].some(p => p.type === 'subcategory')
+            );
+
+            selectedCategoryForDelete = null;
+            let html = '';
+            
+            mainCategories.forEach(category => {
+                const categoryItem = products[category].find(p => p.type === 'category');
+                const displayName = categoryItem ? categoryItem.name : category;
+                html += `<div style="padding: 15px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white; transition: all 0.3s ease; font-size: 16px; font-weight: 500;" 
+                         onmouseover="this.style.background='#f0f0f0'; this.style.borderColor='#3b82f6'; this.style.boxShadow='0 2px 8px rgba(59, 130, 246, 0.2)';" 
+                         onmouseout="if (!this.classList.contains('selected-category')) { this.style.background='white'; this.style.borderColor='#ddd'; this.style.boxShadow='none'; }"
+                         onclick="selectCategoryForDelete('${category}', '${displayName}', this)">
+                    ${displayName}
+                </div>`;
+            });
+
+            document.getElementById('categoryDeleteList').innerHTML = html;
+            document.getElementById('deleteCategoryModal').classList.add('show');
+            document.getElementById('deleteConfirmSection').style.display = 'none';
+            document.getElementById('deleteInitialActions').style.display = 'flex';
+        }
+
+        function selectCategoryForDelete(categoryKey, categoryName, element) {
+            // Remove previous selection
+            document.querySelectorAll('#categoryDeleteList > div').forEach(el => {
+                el.classList.remove('selected-category');
+                el.style.borderColor = '#ddd';
+                el.style.background = 'white';
+                el.style.boxShadow = 'none';
+            });
+
+            // Highlight selected
+            element.classList.add('selected-category');
+            element.style.borderColor = '#3b82f6';
+            element.style.background = '#dbeafe';
+            element.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)';
+
+            selectedCategoryForDelete = { key: categoryKey, name: categoryName };
+        }
+
+        function proceedToDelete() {
+            if (!selectedCategoryForDelete) {
+                alert('Please select a category to delete');
+                return;
+            }
+
+            document.getElementById('deleteConfirmText').textContent = 
+                `Are you sure you want to delete "${selectedCategoryForDelete.name}" and all its products? This action cannot be undone.`;
+            document.getElementById('deleteConfirmSection').style.display = 'block';
+            document.getElementById('deleteInitialActions').style.display = 'none';
+        }
+
+        function confirmDeleteCategory() {
+            if (!selectedCategoryForDelete) return;
+
+            const deletedCategoryKey = selectedCategoryForDelete.key;
+            const deletedCategoryName = selectedCategoryForDelete.name;
+
+            // Remove from main products first
+            if (products.main) {
+                products.main = products.main.filter(p => p.name !== deletedCategoryName);
+            }
+
+            // Delete the category and all its products
+            delete products[deletedCategoryKey];
+            
+            // Also delete all subcategory product keys for this category
+            // They are stored as "CategoryName_SubcategoryName"
+            const keysToDelete = Object.keys(products).filter(key => 
+                key.startsWith(`${deletedCategoryKey}_`)
+            );
+            keysToDelete.forEach(key => {
+                delete products[key];
+            });
+            
+            saveProducts().then(() => {
+                closeDeleteCategoryModal();
+                goToCategories(); // Refresh the view
+                showNotification(`✓ "${deletedCategoryName}" and all its subcategories and products deleted!`, 'success');
+            });
+        }
+
+        function cancelDeleteCategory() {
+            document.getElementById('deleteConfirmSection').style.display = 'none';
+            document.getElementById('deleteInitialActions').style.display = 'flex';
+            selectedCategoryForDelete = null;
+        }
+
+        function closeDeleteCategoryModal() {
+            document.getElementById('deleteCategoryModal').classList.remove('show');
+            selectedCategoryForDelete = null;
+        }
+
+        // Delete image confirmation
+        let pendingImageDelete = null;
+
+        function openDeleteImageConfirmModal(index, productName) {
+            const product = products.main[index];
+            pendingImageDelete = { index: index, name: productName };
+            document.getElementById('deleteImageConfirmMessage').textContent = 
+                `Are you sure you want to delete the image from "${productName}"?`;
+            
+            // Display image preview
+            if (product && product.image) {
+                document.getElementById('deleteImagePreviewImg').src = product.image;
+            } else {
+                document.getElementById('deleteImagePreviewImg').src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2224%22 fill=%22%23999%22%3ENo Image%3C/text%3E%3C/svg%3E';
+            }
+            
+            document.getElementById('deleteImageConfirmModal').classList.add('show');
+        }
+
+        function confirmDeleteImageAction() {
+            // Close first modal and open final confirmation
+            document.getElementById('deleteImageConfirmModal').classList.remove('show');
+            document.getElementById('finalDeleteConfirmModal').classList.add('show');
+        }
+
+        function executeDeleteImage() {
+            if (!pendingImageDelete) return;
+
+            editingItemType = 'main-product';
+            editingItemName = pendingImageDelete.index;
+            deleteItemImage();
+            document.getElementById('finalDeleteConfirmModal').classList.remove('show');
+            pendingImageDelete = null;
+        }
+
+        function closeFinalDeleteConfirm() {
+            document.getElementById('finalDeleteConfirmModal').classList.remove('show');
+            // Reopen the first modal so user can change their mind
+            document.getElementById('deleteImageConfirmModal').classList.add('show');
+        }
+
+        function cancelDeleteImageAction() {
+            document.getElementById('deleteImageConfirmModal').classList.remove('show');
+            pendingImageDelete = null;
+        }
+
+        // Edit subcategory name functionality
+        let editingSubcategoryOldName = '';
+
+        function openEditSubcategoryNameModal(subcategoryName) {
+            editingSubcategoryOldName = subcategoryName;
+            document.getElementById('currentSubcategoryName').textContent = subcategoryName;
+            document.getElementById('newSubcategoryName').value = '';
+            document.getElementById('editSubcategoryNameError').style.display = 'none';
+            document.getElementById('editSubcategoryNameModal').classList.add('show');
+            document.getElementById('newSubcategoryName').focus();
+        }
+
+        function confirmEditSubcategoryName() {
+            const newName = document.getElementById('newSubcategoryName').value.trim();
+            const errorDiv = document.getElementById('editSubcategoryNameError');
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!newName) {
+                errorDiv.textContent = '⚠️ Please enter a new subcategory name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (newName === editingSubcategoryOldName) {
+                errorDiv.textContent = '⚠️ New name is the same as the current name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Update the subcategory name in the products array
+            if (products[currentCategory]) {
+                const subcategory = products[currentCategory].find(p => p.name === editingSubcategoryOldName);
+                if (subcategory) {
+                    subcategory.name = newName;
+
+                    // Also rename the products array for this subcategory
+                    if (products[editingSubcategoryOldName]) {
+                        products[newName] = products[editingSubcategoryOldName];
+                        delete products[editingSubcategoryOldName];
+                    }
+
+                    // Save to IndexedDB
+                    saveProducts().then(() => {
+                        console.log('✅ Subcategory name updated from "' + editingSubcategoryOldName + '" to "' + newName + '"');
+                        closeEditSubcategoryNameModal();
+                        selectCategory(currentCategory); // Refresh the view
+                    });
+                }
+            }
+        }
+
+        function closeEditSubcategoryNameModal() {
+            document.getElementById('editSubcategoryNameModal').classList.remove('show');
+            document.getElementById('newSubcategoryName').value = '';
+            document.getElementById('editSubcategoryNameError').style.display = 'none';
+        }
+
+        // Delete subcategory modal functionality
+        let selectedSubcategoryToDelete = null;
+
+        function openDeleteSubcategoryModal() {
+            const categoryProducts = products[currentCategory] || [];
+            const subcategories = categoryProducts.filter(p => p.type === 'subcategory');
+
+            if (subcategories.length === 0) {
+                alert('No subcategories to delete');
+                return;
+            }
+
+            let html = '';
+            subcategories.forEach(sub => {
+                html += `<div style="padding: 12px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white; transition: all 0.3s ease;" 
+                         onclick="selectSubcategoryToDelete('${sub.name}')"
+                         onmouseover="this.style.background='#f0f0f0'; this.style.borderColor='#ff9800'; this.style.boxShadow='0 2px 8px rgba(255, 152, 0, 0.2)';" 
+                         onmouseout="this.style.background='white'; this.style.borderColor='#ddd'; this.style.boxShadow='none';">
+                    <div style="font-weight: 600; color: #333;">${sub.name}</div>
+                    <div style="font-size: 12px; color: #666;">Subcategory</div>
+                </div>`;
+            });
+
+            document.getElementById('subcategoryDeleteList').innerHTML = html;
+            document.getElementById('deleteSubcategoryConfirmSection').style.display = 'none';
+            document.getElementById('deleteSubcategoryInitialActions').style.display = 'flex';
+            document.getElementById('deleteSubcategoryModal').classList.add('show');
+        }
+
+        function selectSubcategoryToDelete(subcategoryName) {
+            selectedSubcategoryToDelete = subcategoryName;
+            document.getElementById('deleteSubcategoryConfirmText').textContent = `Are you sure you want to delete "${subcategoryName}" and all its products? This cannot be undone.`;
+            document.getElementById('deleteSubcategoryConfirmSection').style.display = 'block';
+            document.getElementById('deleteSubcategoryInitialActions').style.display = 'none';
+        }
+
+        function confirmDeleteSubcategory() {
+            if (!selectedSubcategoryToDelete) return;
+
+            // Delete all products in this subcategory
+            if (products[selectedSubcategoryToDelete]) {
+                delete products[selectedSubcategoryToDelete];
+            }
+
+            // Remove from category's subcategory list
+            if (products[currentCategory]) {
+                products[currentCategory] = products[currentCategory].filter(p => p.name !== selectedSubcategoryToDelete || p.type !== 'subcategory');
+            }
+
+            saveProducts().then(() => {
+                showMessage(`Subcategory "${selectedSubcategoryToDelete}" deleted!`, 'success');
+                closeDeleteSubcategoryModal();
+                selectCategory(currentCategory);
+            });
+        }
+
+        function cancelDeleteSubcategory() {
+            selectedSubcategoryToDelete = null;
+            document.getElementById('deleteSubcategoryConfirmSection').style.display = 'none';
+            document.getElementById('deleteSubcategoryInitialActions').style.display = 'flex';
+        }
+
+        function closeDeleteSubcategoryModal() {
+            document.getElementById('deleteSubcategoryModal').classList.remove('show');
+            selectedSubcategoryToDelete = null;
+        }
+
+        // Delete product modal functionality
+        let selectedProductToDelete = null;
+
+        function openDeleteProductModal() {
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const subcategoryProducts = products[combinedKey] || [];
+            const productItems = subcategoryProducts.filter(p => p.type !== 'subcategory');
+
+            if (productItems.length === 0) {
+                alert('No products to delete');
+                return;
+            }
+
+            let html = '';
+            productItems.forEach(product => {
+                html += `<div style="padding: 12px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white; transition: all 0.3s ease;" 
+                         onclick="selectProductToDelete(${product.id})"
+                         onmouseover="this.style.background='#f0f0f0'; this.style.borderColor='#dc3545'; this.style.boxShadow='0 2px 8px rgba(220, 53, 69, 0.2)';" 
+                         onmouseout="this.style.background='white'; this.style.borderColor='#ddd'; this.style.boxShadow='none';">
+                    <div style="font-weight: 600; color: #333;">${product.name}</div>
+                    <div style="font-size: 12px; color: #666;">ID: ${product.id}</div>
+                </div>`;
+            });
+
+            document.getElementById('productDeleteList').innerHTML = html;
+            document.getElementById('deleteProductConfirmSection').style.display = 'none';
+            document.getElementById('deleteProductInitialActions').style.display = 'flex';
+            document.getElementById('deleteProductModal').classList.add('show');
+        }
+
+        function selectProductToDelete(productId) {
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            const subcategoryProducts = products[combinedKey] || [];
+            const product = subcategoryProducts.find(p => p.id === productId);
+            
+            selectedProductToDelete = productId;
+            document.getElementById('deleteProductConfirmText').textContent = `Are you sure you want to delete "${product.name}"? This cannot be undone.`;
+            document.getElementById('deleteProductConfirmSection').style.display = 'block';
+            document.getElementById('deleteProductInitialActions').style.display = 'none';
+        }
+
+        function confirmDeleteProduct() {
+            if (!selectedProductToDelete) return;
+
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            products[combinedKey] = products[combinedKey].filter(p => p.id !== selectedProductToDelete);
+
+            saveProducts().then(() => {
+                showMessage('Product deleted!', 'success');
+                closeDeleteProductModal();
+                renderSubcategoryView();
+            });
+        }
+
+        function cancelDeleteProduct() {
+            selectedProductToDelete = null;
+            document.getElementById('deleteProductConfirmSection').style.display = 'none';
+            document.getElementById('deleteProductInitialActions').style.display = 'flex';
+        }
+
+        function closeDeleteProductModal() {
+            document.getElementById('deleteProductModal').classList.remove('show');
+            selectedProductToDelete = null;
+        }
+
+        // Edit product name functionality
+        let editingProductIndex = null;
+        let editingProductOldName = null;
+
+        function openEditNameModal(index, productName) {
+            editingProductIndex = index;
+            editingProductOldName = productName;
+            document.getElementById('currentProductName').textContent = productName;
+            document.getElementById('newProductName').value = productName;
+            document.getElementById('editNameError').style.display = 'none';
+            document.getElementById('editNameModal').classList.add('show');
+            document.getElementById('newProductName').focus();
+        }
+
+        function closeEditNameModal() {
+            document.getElementById('editNameModal').classList.remove('show');
+            editingProductIndex = null;
+            editingProductOldName = null;
+        }
+
+        let currentSubProductId = null;
+        let currentSubProductOldName = '';
+        let currentSubcategoryName = '';
+
+        function openEditSubProductNameModal(productId, productName) {
+            currentSubProductId = productId;
+            currentSubProductOldName = productName;
+            currentSubcategoryName = document.querySelector('.subcategory-title')?.textContent || '';
+            
+            document.getElementById('currentSubProductName').textContent = productName;
+            document.getElementById('newSubProductName').value = '';
+            document.getElementById('editSubNameError').style.display = 'none';
+            document.getElementById('editSubProductNameModal').classList.add('show');
+        }
+
+        function confirmEditSubProductName() {
+            const newName = document.getElementById('newSubProductName').value.trim();
+            const errorDiv = document.getElementById('editSubNameError');
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!newName) {
+                errorDiv.textContent = '⚠️ Please enter a new product name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (newName === currentSubProductOldName) {
+                errorDiv.textContent = '⚠️ New name is the same as the current name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Find and update the subcategory product
+            const combinedKey = `${currentCategory}_${currentSubcategory}`;
+            if (products[combinedKey]) {
+                const product = products[combinedKey].find(p => p.id === currentSubProductId);
+                if (product) {
+                    const oldName = product.name;
+                    product.name = newName;
+
+                    // Update the corresponding item in products.main if it exists
+                    if (products.main) {
+                        const mainProduct = products.main.find(mp => mp.id === currentSubProductId);
+                        if (mainProduct) {
+                            mainProduct.name = newName;
+                        }
+                    }
+
+                    // Save to IndexedDB
+                    saveProducts().then(() => {
+                        console.log('✅ Subcategory product name updated from "' + oldName + '" to "' + newName + '"');
+                        closeEditSubProductNameModal();
+                        renderSubcategoryView(); // Refresh subcategory view
+                        displayMainProducts(); // Refresh main page view
+                    });
+                }
+            }
+        }
+
+        function closeEditSubProductNameModal() {
+            document.getElementById('editSubProductNameModal').classList.remove('show');
+            document.getElementById('newSubProductName').value = '';
+            document.getElementById('editSubNameError').style.display = 'none';
+        }
+
+        function confirmEditName() {
+            const newName = document.getElementById('newProductName').value.trim();
+            const errorDiv = document.getElementById('editNameError');
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!newName) {
+                errorDiv.textContent = '⚠️ Please enter a new product name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (newName === editingProductOldName) {
+                errorDiv.textContent = '⚠️ New name is the same as the current name';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Update product name in main array
+            if (products.main && products.main[editingProductIndex]) {
+                const oldName = products.main[editingProductIndex].name;
+                products.main[editingProductIndex].name = newName;
+
+                // If this category has subcategories/products stored under its old name, move them
+                if (products[oldName]) {
+                    products[newName] = products[oldName];
+                    delete products[oldName];
+                }
+
+                // Save to IndexedDB
+                saveProducts().then(() => {
+                    console.log('✅ Product name updated from "' + oldName + '" to "' + newName + '"');
+                    closeEditNameModal();
+                    goToCategories(); // Refresh the view
+                });
+            }
+        }
+
+        // Login functionality
+        const CORRECT_USERNAME = 'Drewandflorshop';
+        const CORRECT_PASSWORD = 'werdna051921';
+        let isLoggedIn = false;
+
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            // Clear error
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!username || !password) {
+                errorDiv.textContent = '⚠️ Please enter both username and password';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+                isLoggedIn = true;
+                document.getElementById('loginModal').style.display = 'none';
+                try {
+                    await init();
+                    console.log('✅ Admin initialized successfully');
+                } catch (error) {
+                    console.error('❌ Error during init:', error);
+                    showMessage('Error: ' + error.message, 'error');
+                }
+            } else {
+                errorDiv.textContent = '❌ Invalid username or password';
+                errorDiv.style.display = 'block';
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+
+        // Allow login on Enter key press
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loginUsername').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') handleLogin();
+            });
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') handleLogin();
+            });
+        });
+    </script>
+</body>
+</html>
